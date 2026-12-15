@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Design Workbench</title>
+  <link rel="stylesheet" href="design-viewer.css">
+  <script src="design-viewer.js" defer></script>
+</head>
+<body>
+<header><div><small>ARCHITECTURE / DETAIL DESIGN</small><h1 id="report-title">Design Workbench</h1></div><strong class="badge">DRAFT · Chưa phải phê duyệt</strong></header>
+<p class="notice">Sửa mã JSON hoặc thao tác sơ đồ rồi xuất bản nháp. Trình duyệt không ghi vào hồ sơ dự án và không tự duyệt thiết kế. Mọi chỉnh sửa phải được AI đối chiếu baseline, tạo phiên bản và trình duyệt.</p>
+<nav aria-label="Nhập xuất báo cáo">
+  <label class="button">Nhập JSON <input id="import-file" type="file" accept=".json,application/json"></label>
+  <button id="export-json">Xuất JSON</button><button id="export-md">Xuất Markdown</button><button id="export-svg">Xuất SVG hiện tại</button><button id="print-report">In / PDF</button>
+</nav>
+<p id="status" role="status" aria-live="polite">Mẫu trống; nhập model của dự án để bắt đầu.</p>
+<main>
+<section class="panel"><h2>Báo cáo và baseline</h2><div id="summary"></div><div id="sections"></div><h3>Vấn đề / khuyến nghị</h3><label>Lọc vấn đề <input id="issue-filter" type="search" placeholder="ID, mức độ, nội dung…"></label><div id="issues"></div></section>
+<section class="panel diagram-panel"><h2>Sơ đồ tương tác</h2>
+<div class="toolbar"><label>View <select id="diagram-select"></select></label><button id="new-diagram">Thêm view</button><button id="zoom-in" aria-label="Phóng to">+</button><button id="zoom-out" aria-label="Thu nhỏ">−</button><button id="reset-view">Khung mặc định</button></div>
+<p>Kéo node để bố trí; kéo nền để di chuyển khung. Chọn node hoặc cạnh để sửa. Dùng trường X/Y nếu không kéo bằng chuột.</p>
+<svg id="diagram" viewBox="0 0 1000 600" aria-label="Sơ đồ thiết kế" role="img" tabindex="0"></svg>
+<fieldset id="inspector"><legend>Đối tượng đã chọn</legend><p id="selection">Chưa chọn</p>
+<label>Nhãn <input id="item-label" maxlength="500"></label><label>Tham chiếu (cách nhau bởi dấu phẩy) <input id="item-refs"></label>
+<div class="toolbar"><label>X <input id="node-x" type="number" min="-100000" max="100000"></label><label>Y <input id="node-y" type="number" min="-100000" max="100000"></label></div>
+<button id="save-item">Cập nhật đối tượng</button><button id="delete-item">Xóa đối tượng</button></fieldset>
+<div class="toolbar"><button id="add-node">Thêm node</button><label>Từ <select id="edge-from"></select></label><label>Đến <select id="edge-to"></select></label><button id="add-edge">Thêm cạnh</button></div>
+</section>
+<section class="panel code-panel"><h2>Sơ đồ và báo cáo bằng mã</h2><p>JSON là nguồn chung cho cả hai chế độ. Áp dụng JSON trước khi sửa trực quan hoặc xuất. Văn bản phần báo cáo/baseline/vấn đề chỉnh tại đây.</p><label for="source">Model JSON</label><textarea id="source" spellcheck="false" rows="20"></textarea><button id="apply-source">Kiểm tra và áp dụng JSON</button></section>
+</main>
+<footer>Hoạt động offline · Không gửi dữ liệu ra mạng · JSON ⇄ giao diện SVG · HTML/CSS + Markdown</footer>
+<script id="design-data" type="application/json">null</script>
+</body>
+</html>

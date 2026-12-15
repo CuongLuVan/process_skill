@@ -1,0 +1,5 @@
+interface:
+  display_name: "Unit Test — kiểm thử đơn vị"
+  short_description: "Unit Test kế thừa baseline, evidence và báo cáo lỗi"
+  default_prompt: "Dùng $software-unit-test xác minh Requirement, Specification, Architecture, Detail Design và Coding đã duyệt, thiết kế/chạy Unit Test và report kết quả thực rồi chờ tôi duyệt trước Integration Test."
+

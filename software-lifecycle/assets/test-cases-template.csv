@@ -1,0 +1,1 @@
+test_id,stage,requirement_ids,spec_ac_ids,architecture_detail_ids,objective,priority,preconditions,test_data,steps_or_entrypoint,expected_result,boundary_real_or_simulated,runner_case_id,actual_result,status,run_id,evidence_paths,defect_ids

@@ -1,0 +1,5 @@
+interface:
+  display_name: "Coding — triển khai mã nguồn"
+  short_description: "Coding từ baseline đã duyệt, kiểm chứng và report"
+  default_prompt: "Dùng $software-coding kế thừa Requirement, Specification, Architecture và Detail Design đã duyệt trong repo hiện tại, triển khai đúng phạm vi, kiểm chứng và báo cáo rồi chờ tôi duyệt trước Unit Test."
+

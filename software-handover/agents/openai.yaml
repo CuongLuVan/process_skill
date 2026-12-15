@@ -1,0 +1,5 @@
+interface:
+  display_name: "Handover — tổng kết bàn giao"
+  short_description: "Bàn giao đúng baseline, inventory và receipt thực"
+  default_prompt: "Dùng $software-handover sau UAT đã duyệt để kiểm kê đúng phiên bản, chuẩn bị tài liệu/gói bàn giao và report giới hạn; chờ xác nhận đúng gói trước completed, không tự deploy."
+

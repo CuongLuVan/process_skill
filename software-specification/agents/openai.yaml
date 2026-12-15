@@ -1,0 +1,5 @@
+interface:
+  display_name: "Specification — đặc tả phần mềm"
+  short_description: "Viết, rà soát và report vấn đề Specification"
+  default_prompt: "Dùng $software-specification tạo hoặc sửa Spec từ Requirement đã duyệt trong dự án hiện tại, kiểm tra truy vết và AC, báo cáo vấn đề rồi chờ tôi duyệt trước Architecture."
+

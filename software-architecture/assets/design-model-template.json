@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "is_template": true,
+  "project_id": "",
+  "stage": "architecture",
+  "version": 1,
+  "title": "Mẫu thiết kế — chưa có dữ liệu dự án",
+  "baselines": [],
+  "sections": [],
+  "issues": [],
+  "diagrams": [
+    {"id": "view-1", "title": "Sơ đồ chưa điền", "kind": "context", "nodes": [], "edges": []}
+  ]
+}

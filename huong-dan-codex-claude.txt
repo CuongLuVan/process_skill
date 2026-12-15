@@ -1,0 +1,134 @@
+QUY TẮC BỔ SUNG: TỰ CHUYỂN BƯỚC VÀ BÁO CÁO EXCEL
+
+Dự án mới qua software-lifecycle mặc định pipeline + progression_policy=stop_on_issue. Khi giai đoạn sạch, baseline hợp lệ, kiểm tra bắt buộc PASS có bằng chứng và Excel xuất/kiểm tra thành công, AI ghi thông qua policy_auto rồi tự chạy skill kế tiếp. Có bất kỳ vấn đề/câu hỏi chưa xử lý, dù Minor/Observation, thì dừng đúng bước hiện tại và báo người dùng. Mọi bước/lần chạy đều có Excel .xlsx, kể cả không có vấn đề; báo cáo tổng hợp ở docs/lifecycle/<project-id>/reports/project-progress.xlsx.
+
+UAT và chấp nhận bàn giao cần xác nhận thật của người có thẩm quyền đúng phiên bản. Các quyết định cần người dùng cũng dừng chờ. Chỉ sửa/chạy lại một bước (single_stage), plan-only, review-only, run-only không tự đi tiếp. Dự án cũ giữ manual cho tới khi có yêu cầu đổi policy; có thể chọn manual để duyệt tất cả các bước.
+
+Các mô tả “chờ duyệt” mặc định bên dưới áp dụng manual/cổng cần human. “Đã duyệt” của giai đoạn kỹ thuật có thể là human hoặc policy_auto hợp lệ, phải phân biệt rõ trong log/report; không giả chữ ký khách hàng. Quy tắc chi tiết: software-lifecycle/references/progression-and-excel.md. Mẫu JSON: software-lifecycle/assets/stage-report-template.json. Script xuất: software-lifecycle/scripts/export_excel_report.py (Python chuẩn, không cần pip).
+
+Ví dụ: “Đọc software-lifecycle/SKILL.md. Khởi tạo dự án từ tài liệu này […], chạy pipeline stop_on_issue: bước sạch thì tiếp tục, có vấn đề/cần xác nhận thì dừng và báo tôi; mọi bước xuất Excel.”
+
+BỘ SKILL CHO CODEX VÀ CLAUDE CODE
+
+1. Phạm vi
+
+Dùng chung 11 thư mục software-* hiện có, không tạo hai bản phương pháp khác nhau. Requirement đã bổ sung khai thác và xác nhận nhu cầu, stakeholder, AS-IS/TO-BE, FR/NFR, AC, EARS/Gherkin tùy chọn, backlog khi cần và rà soát trước duyệt. Không cần cài repository nguồn, Superpowers plugin hoặc MCP server.
+
+Mục tiêu tương thích: Codex CLI/IDE và Claude Code. Không tự cấu hình Claude Desktop hoặc claude.ai. Cần môi trường thực để thực thi coding/test. Đây là bộ hướng dẫn AI, không phải dịch vụ nền.
+
+2. Cài theo dự án bằng Python 3.9+
+
+Mở terminal ở thư mục chứa bộ skill. Xem kế hoạch trước (không ghi gì):
+
+  python scripts/install_skills.py --project "D:/duong-dan/du-an" --host both
+
+Cài cả hai host:
+
+  python scripts/install_skills.py --project "D:/duong-dan/du-an" --host both --apply
+
+Thay both bằng codex hoặc claude nếu chỉ dùng một công cụ. Thư mục dự án phải tồn tại. Quyền ghi vẫn do máy/host quản lý; script không đổi execution policy hoặc vượt quyền. Trên Windows, Python gọi lệnh filesystem PowerShell để tạo junction, không chạy tệp .ps1 và không đặt ExecutionPolicy Bypass. Trên Linux/macOS, dùng symlink và đường dẫn tương ứng, ví dụ /home/user/project.
+
+Installer tạo junction (Windows) hoặc symlink (Linux/macOS) trong .agents/skills/software-* cho Codex và .claude/skills/software-* cho Claude Code, trỏ về cùng nguồn ở thư mục bộ skill. Giữ nguyên vị trí nguồn sau cài. Sửa SKILL.md nguồn sẽ được cả hai host đọc khi nạp lại; lần chạy mới phải đọc hướng dẫn hiện tại. Nếu danh sách skill chưa cập nhật, mở lại phiên.
+
+Script kiểm tra xung đột trước khi ghi, không ghi đè thư mục/skill có sẵn khác nội dung. Chạy lại với các junction đúng đích là thao tác không đổi dữ liệu. Nếu bị gián đoạn do quyền hoặc I/O, xử lý nguyên nhân rồi chạy lại; không tự xóa các skill hiện hữu. Junction trỏ tới vị trí cũ sau khi di chuyển nguồn cần được người dùng kiểm tra và điều chỉnh, script không tự thay đích.
+
+3. Sao chép trên nền tảng khác hoặc khi không muốn liên kết
+
+Sao chép đủ 11 thư mục software-* ngang cấp vào:
+- Codex: <project>/.agents/skills/
+- Claude Code: <project>/.claude/skills/
+
+Giữ nguyên references/assets/agents trong mỗi thư mục. Mỗi nền tảng đọc đúng SKILL.md và các tham chiếu tương đối. Nếu dùng bản sao, khi sửa nguồn phải chủ động đồng bộ lại bản cài, đối chiếu thay đổi cục bộ trước khi ghi đè. Không thể giả định hai bản sao luôn giống nhau.
+
+Gói dist/software-lifecycle-codex-claude.zip chứa nguồn, installer và tài liệu; giải nén vào thư mục ổn định rồi cài theo mục 2 hoặc sao chép theo mục 3. ZIP không phải plugin marketplace và không tự kích hoạt khi chỉ tải xuống.
+
+4. Cách gọi sau khi cài/nạp
+
+Codex:
+  $software-requirement Tạo Requirement cho dự án kho từ tài liệu này: […]. Chờ tôi duyệt.
+
+Claude Code:
+  /software-requirement Tạo Requirement cho dự án kho từ tài liệu này: […]. Chờ tôi duyệt.
+
+Sửa và chạy lại riêng Requirement:
+  Đọc skill software-requirement hiện có. Sửa Requirement của du-an-kho theo phản hồi sau: […]. Giữ bản cũ, tạo bản mới và chỉ xử lý bước Requirement.
+
+Sửa hướng dẫn rồi chạy lại:
+  Sửa software-requirement/references/requirements-method.md để bổ sung cách rà soát [nội dung]. Sau đó chạy lại riêng Requirement của du-an-kho bằng hướng dẫn mới.
+
+Quay lại toàn luồng:
+  Codex: $software-lifecycle Tiếp tục toàn luồng du-an-kho từ baseline hợp lệ.
+  Claude Code: /software-lifecycle Tiếp tục toàn luồng du-an-kho từ baseline hợp lệ.
+
+Nếu chưa cài, trong workspace vẫn có thể yêu cầu “Đọc software-requirement/SKILL.md và áp dụng…” bằng đường dẫn thực. Việc có tệp nguồn không chứng minh host đã tự nhận diện skill.
+
+4a. Dùng Specification trên hai host
+
+Specification dùng cùng nguồn software-specification/SKILL.md trên hai host:
+- Codex sau khi nạp: $software-specification Tạo Spec từ Requirement đã duyệt của dự án hiện tại và chờ tôi duyệt.
+- Claude Code sau khi nạp: /software-specification Tạo Spec từ Requirement đã duyệt của dự án hiện tại và chờ tôi duyệt.
+- Chưa cài/nạp: “Đọc software-specification/SKILL.md. Rà soát Spec hiện có trong project này và chỉ report vấn đề, chưa sửa nguồn hoặc chuyển Architecture.”
+
+Phương pháp, mẫu Spec và mẫu report nằm trong software-specification/references/ và assets/. Mục này chỉ hướng dẫn sử dụng bộ skill hiện có; không yêu cầu cài Spec Kit hoặc plugin của ba nguồn tham khảo.
+
+4b. Architecture / Detail Design và báo cáo tương tác
+
+Architecture và Detail Design:
+- Chưa cài/nạp: “Đọc software-architecture/SKILL.md. Từ Requirement và Specification đã duyệt của project hiện tại, tạo Architecture cùng report hybrid và sơ đồ chỉnh bằng mã/trực quan. Chờ tôi duyệt.”
+- “Đọc software-detail-design/SKILL.md. Kế thừa Requirement, Specification và Architecture đã duyệt, tạo Detail Design và report hybrid. Chưa chuyển Coding.”
+- Sau khi nạp skill: Codex dùng $software-architecture hoặc $software-detail-design; Claude Code dùng /software-architecture hoặc /software-detail-design.
+- Chỉ report: yêu cầu rõ review-only; AI không tự sửa nguồn/state hoặc chuyển bước.
+
+Mở software-architecture/assets/design-viewer.html để dùng viewer trống offline, nhập model JSON thật của thiết kế. Chỉnh JSON hoặc thêm/kéo/sửa node/cạnh; xuất JSON draft rồi để AI kiểm tra baseline/diff và tạo phiên bản mới. Viewer không tự ghi hồ sơ hoặc duyệt. Chi tiết: software-architecture/references/model-and-viewer.md. Gói hybrid có thể sinh bằng Node.js có sẵn, không cần CDN/server hoặc cài thư viện; Detail Design dùng chung viewer này.
+
+4c. Coding từ tài liệu đã duyệt
+
+Skill software-coding phải đọc Requirement, Specification, Architecture và Detail Design có phê duyệt còn hiệu lực; đối chiếu cả checksum/approval event và tính nhất quán của chuỗi đầu vào. Chưa đủ thì nêu điểm chặn, không tự viết mã sản phẩm.
+
+- Chưa cài/nạp: “Đọc software-coding/SKILL.md. Kiểm tra baseline đã duyệt của project hiện tại, triển khai đúng Detail Design, kiểm chứng và lập báo cáo Coding. Chờ tôi duyệt trước Unit Test.”
+- Sau khi nạp: Codex dùng $software-coding; Claude Code dùng /software-coding.
+- Chỉ report: “Review-only Coding trong project này theo software-coding/SKILL.md; chỉ báo vấn đề có bằng chứng, chưa sửa code/state hoặc chuyển bước.”
+- Tiếp tục: “Đọc software-coding/SKILL.md, đối chiếu baseline/code hiện tại và tiếp tục phần Coding còn thiếu; giữ các thay đổi cục bộ đang có.”
+
+Mẫu Coding report và report vấn đề nằm trong software-coding/assets/. Coding có thể chạy build/lint/test thích hợp để kiểm chứng thay đổi, nhưng không tự phê duyệt Unit/IT/System/UAT, commit/push hoặc deploy. Nguồn và điều chỉnh phương pháp được ghi trong software-coding/references/sources.md.
+
+4d. Unit / Integration / System Test
+
+Cả ba skill phải đối chiếu Requirement, Specification, Architecture và Detail Design đã duyệt còn hiệu lực và candidate code/build thật. Unit Test cần Coding đã duyệt; Integration Test cần thêm Unit Test; System Test cần thêm Integration Test, với chuỗi baseline nhất quán. Có thể chạy diagnostic theo yêu cầu khi chưa đủ cổng, nhưng không dùng nó để tự duyệt giai đoạn.
+
+- Chưa cài/nạp: “Đọc software-unit-test/SKILL.md. Kiểm tra baseline của project hiện tại, thiết kế và chạy Unit Test, báo cáo kết quả thực rồi chờ tôi duyệt.”
+- Tương tự thay đường dẫn bằng software-integration-test/SKILL.md hoặc software-system-test/SKILL.md cho đúng giai đoạn.
+- Codex sau khi nạp: $software-unit-test, $software-integration-test, $software-system-test.
+- Claude Code sau khi nạp: /software-unit-test, /software-integration-test, /software-system-test.
+- Chỉ chạy lại: “Run-only theo software-integration-test/SKILL.md, chỉ chạy suite hiện có và lưu report run mới, không sửa code/test/config.”
+- Chỉ review: yêu cầu review-only; AI đọc suite/report sẵn có và báo vấn đề, không tự chạy test có tác động hoặc sửa nguồn/state.
+
+Plan/case/report/defect dùng chung tại software-lifecycle/assets/, workflow/reporting/sources tại software-lifecycle/references/testing-*.md. Giữ raw status và lịch sử retry/flaky; test chưa chạy không là PASS, System Test không thay UAT. Không cần cài các repository nguồn, không bắt mọi stack dùng pytest/Playwright/Testcontainers/Pact.
+
+4e. UAT và Handover
+
+Cả hai dùng chuỗi baseline đã duyệt còn hiệu lực và đúng candidate, không chỉ nhãn approved. UAT cần các cổng Requirement/Specification/Architecture/Detail Design/Coding/Unit/Integration/System; Handover cần thêm nghiệm thu UAT hợp lệ.
+
+- Chưa cài/nạp: “Đọc software-uat/SKILL.md. Chuẩn bị và hỗ trợ UAT của project hiện tại từ tiêu chí/candidate đã duyệt, report evidence thật và trình người có quyền quyết định nghiệm thu. Không tự ký hoặc chuyển bước.”
+- “Đọc software-handover/SKILL.md. Sau UAT đã duyệt, kiểm kê và chuẩn bị gói/tài liệu bàn giao đúng scope, report phần thiếu và chờ tôi duyệt đúng bản trước completed.”
+- Codex sau khi nạp: $software-uat hoặc $software-handover.
+- Claude Code sau khi nạp: /software-uat hoặc /software-handover.
+- Chỉ lập kế hoạch: yêu cầu plan-only UAT, không điền kết quả trước chạy.
+- Chỉ review: yêu cầu review-only để đọc/report evidence hiện có, không tự sửa nguồn/state, chạy thao tác có tác động hoặc gửi tài liệu ra ngoài.
+
+Mẫu UAT nằm trong software-uat/assets/, mẫu bàn giao trong software-handover/assets/. Quyết định nghiệm thu, kết quả test, receipt nhận file, phê duyệt Handover và go-live là các sự kiện riêng. Một xác nhận đủ rõ có thể dùng đúng phạm vi để ghi approval, không cần chữ ký trùng lặp; AI không bịa hoặc ký thay. Chỉ hoàn tất dự án sau duyệt bàn giao và không còn điểm chặn trong scope.
+
+5. Quy tắc khi đổi host
+
+Cả hai dùng cùng hồ sơ docs/lifecycle/<project-id>/. Làm tuần tự: hoàn tất lưu state/manifest ở host hiện tại trước, rồi để host mới kiểm tra và tiếp tục. Không để Codex và Claude Code cùng ghi một dự án. Bộ skill không có khóa đa tiến trình.
+
+Chế độ single_stage vẫn dừng sau bước được gọi, kể cả sau duyệt. Chế độ pipeline chỉ chuyển bước khi có phê duyệt hợp lệ. Sửa skill không tự thay kết quả dự án cũ; chạy lại đầu ra phải có phiên bản và đánh giá tác động.
+
+6. Nguồn
+
+https://github.com/seekdevcore/sk-requirements-engineering-theskill
+https://github.com/obra/superpowers
+https://learn.chatgpt.com/docs/build-skills
+https://code.claude.com/docs/en/skills
+
+Chi tiết phần chọn lọc, thay đổi và giấy phép: software-requirement/references/sources.md. Phần phương pháp Requirement điều chỉnh được ghi CC BY-SA 4.0; không áp giấy phép đó lên mã nguồn/tài liệu riêng tư của khách hàng.

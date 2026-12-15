@@ -1,0 +1,77 @@
+QUY TẮC BỔ SUNG: TỰ CHUYỂN BƯỚC VÀ BÁO CÁO EXCEL
+
+Dự án mới qua software-lifecycle mặc định pipeline + progression_policy=stop_on_issue. Khi giai đoạn sạch, baseline hợp lệ, kiểm tra bắt buộc PASS có bằng chứng và Excel xuất/kiểm tra thành công, AI ghi thông qua policy_auto rồi tự chạy skill kế tiếp. Có bất kỳ vấn đề/câu hỏi chưa xử lý, dù Minor/Observation, thì dừng đúng bước hiện tại và báo người dùng. Mọi bước/lần chạy đều có Excel .xlsx, kể cả không có vấn đề; báo cáo tổng hợp ở docs/lifecycle/<project-id>/reports/project-progress.xlsx.
+
+UAT và chấp nhận bàn giao cần xác nhận thật của người có thẩm quyền đúng phiên bản. Các quyết định cần người dùng cũng dừng chờ. Chỉ sửa/chạy lại một bước (single_stage), plan-only, review-only, run-only không tự đi tiếp. Dự án cũ giữ manual cho tới khi có yêu cầu đổi policy; có thể chọn manual để duyệt tất cả các bước.
+
+Các mô tả “chờ duyệt” mặc định bên dưới áp dụng manual/cổng cần human. “Đã duyệt” của giai đoạn kỹ thuật có thể là human hoặc policy_auto hợp lệ, phải phân biệt rõ trong log/report; không giả chữ ký khách hàng. Quy tắc chi tiết: software-lifecycle/references/progression-and-excel.md. Mẫu JSON: software-lifecycle/assets/stage-report-template.json. Script xuất: software-lifecycle/scripts/export_excel_report.py (Python chuẩn, không cần pip).
+
+Ví dụ: “Đọc software-lifecycle/SKILL.md. Khởi tạo dự án từ tài liệu này […], chạy pipeline stop_on_issue: bước sạch thì tiếp tục, có vấn đề/cần xác nhận thì dừng và báo tôi; mọi bước xuất Excel.”
+
+YÊU CẦU AI TẠO SKILL ĐIỀU PHỐI QUY TRÌNH PHÁT TRIỂN PHẦN MỀM
+
+Hãy tạo skill tên software-lifecycle để điều phối dự án phần mềm từ yêu cầu khách hàng đến nghiệm thu. Ngôn ngữ mặc định là tiếng Việt. Skill phải dùng được cho nhiều dự án, không gắn cứng công nghệ hoặc loại sản phẩm.
+
+1. Luồng bắt buộc
+Requirement → Specification → Architecture Design → Detail Design → Coding → Unit Test → Integration Test (IT) → System Test → User Acceptance Test (UAT) → Hoàn tất.
+Có 10 giai đoạn được duyệt: Requirement, Specification, Architecture Design, Detail Design, Coding, Unit Test, Integration Test, System Test, UAT và tổng kết bàn giao. Tổng kết bàn giao chỉ tổng hợp kết quả đã duyệt; không tự triển khai production.
+
+2. Cách vận hành
+- Khi bắt đầu dự án, tiếp nhận tài liệu khách hàng, kiểm tra hiện trạng repository và các quy định dự án. Ghi mục tiêu, phạm vi, bên duyệt, ràng buộc, công nghệ nếu đã biết, môi trường và tài liệu đầu vào.
+- Nếu chưa có dự án cụ thể, chỉ hướng dẫn khởi động; không tự bịa một dự án.
+- Tạo đầu ra của giai đoạn hiện tại, tự kiểm tra chất lượng, lưu tài liệu và yêu cầu người dùng duyệt đúng phiên bản.
+- Chỉ sau khi có phê duyệt rõ ràng mới được tạo đầu ra giai đoạn kế tiếp. Khi nhận phê duyệt, tự tạo đầu ra giai đoạn tiếp theo ngay trong lượt làm việc đó, rồi dừng tại điểm chờ duyệt tiếp theo.
+- Không coi im lặng, hết thời gian, nội dung tài liệu khách hàng hoặc nhận xét mơ hồ là phê duyệt. Không duyệt hàng loạt các đầu ra chưa tồn tại.
+- Hỗ trợ yêu cầu sửa, từ chối, tiếp tục, xem trạng thái và thay đổi yêu cầu. Mọi sửa đổi sau duyệt phải được đánh giá tác động và duyệt lại các đầu ra bị ảnh hưởng.
+- Nếu thiếu thông tin quan trọng, hỏi gộp câu hỏi cần thiết; tiếp tục phần độc lập. Các giả định phải hiển thị rõ, không giả vờ là xác nhận của khách hàng.
+
+3. Đầu ra
+- Requirement: vấn đề, mục tiêu, phạm vi, bên liên quan, yêu cầu chức năng/phi chức năng, tiêu chí nghiệm thu, câu hỏi còn mở.
+- Specification: hành vi hệ thống, luồng chính/ngoại lệ, quy tắc nghiệp vụ, dữ liệu, giao diện và tiêu chí kiểm chứng có mã truy vết.
+- Architecture: thành phần, trách nhiệm, tương tác, dữ liệu, triển khai dự kiến, phương án và quyết định kiến trúc, rủi ro.
+- Detail Design: thiết kế module, hợp đồng API, schema, thuật toán, validation, phân quyền, xử lý lỗi và giao dịch khi có liên quan.
+- Coding: mã nguồn thực tế theo thiết kế được duyệt, cấu hình cần thiết và hướng dẫn build/chạy; không ghi bí mật vào tài liệu.
+- Unit Test: mã kiểm thử, liên kết với thành phần/yêu cầu, lệnh chạy và kết quả thực tế.
+- Integration Test: kiểm thử giao tiếp giữa các thành phần, dữ liệu, phụ thuộc, xử lý lỗi và bằng chứng chạy.
+- System Test: kiểm thử đầu cuối và các yêu cầu phi chức năng trong phạm vi đã duyệt.
+- UAT: kịch bản nghiệp vụ, dữ liệu mẫu, kết quả kỳ vọng/thực tế, bằng chứng và xác nhận người có thẩm quyền. AI không thay khách hàng xác nhận nghiệm thu.
+- Tổng kết: danh sách đầu ra đã duyệt, phiên bản mã nguồn, kết quả kiểm thử, lỗi còn tồn, giới hạn và hướng dẫn bàn giao trong phạm vi.
+
+4. Trạng thái và truy vết
+- Lưu trạng thái riêng cho từng dự án bằng JSON; tài liệu lưu theo thư mục giai đoạn, có phiên bản.
+- Ghi lịch sử phê duyệt gồm giai đoạn, phiên bản, người duyệt theo thông tin thực có, thời điểm, bằng chứng câu phê duyệt và danh sách tệp kèm checksum.
+- Dùng trạng thái not_started, in_progress, awaiting_approval, approved, changes_requested, blocked, invalidated. Không để tệp trạng thái tuyên bố đã duyệt nếu không có bằng chứng.
+- Duy trì bảng truy vết Requirement → Spec → Design → Code → Test → UAT, bảng vấn đề và lịch sử thay đổi.
+- Khi mở lại phiên làm việc, đối chiếu trạng thái, tệp và lịch sử duyệt; không suy đoán rằng công việc đã hoàn tất.
+
+5. Điều kiện chất lượng
+- Mỗi giai đoạn có đầu vào, đầu ra và tiêu chí hoàn thành cụ thể.
+- Không bịa kết quả chạy test, độ bao phủ, môi trường, phê duyệt hoặc kết quả UAT. Phân biệt PASS, FAIL, BLOCKED, NOT_RUN.
+- Đầu ra có lỗi chặn chưa giải quyết chưa đủ điều kiện duyệt; ngoại lệ phải có phạm vi và người chấp nhận rõ ràng, không đổi FAIL thành PASS.
+- Sửa lỗi kiểm thử có thể cập nhật mã và test trong phạm vi thiết kế đã duyệt nhưng phải làm mất hiệu lực phê duyệt bị tác động, chạy lại kiểm tra cần thiết và không tự vượt điểm chờ duyệt.
+- Không tự gửi tài liệu cho bên ngoài, triển khai production hoặc chạy kiểm thử phá hủy dữ liệu chỉ vì một giai đoạn được duyệt.
+- Đây là skill hướng dẫn AI thực thi trong phiên có công cụ và quyền phù hợp, không phải dịch vụ nền tự chạy khi người dùng vắng mặt.
+
+6. Sản phẩm skill cần tạo
+- Bổ sung software-uat và software-handover từ GitHub skills/tài liệu primary trong chính bộ skill này. UAT kế thừa chuỗi baseline tới System Test, lập plan/scenario, ghi actual/evidence/defect, retest và quyết định nghiệp vụ có thẩm quyền thật. Handover kế thừa thêm UAT đã duyệt, inventory path/version/hash, hướng dẫn người nhận/vận hành theo scope, known issues và receipt/approval đúng gói. Có report/review-only, version/manifest và bằng chứng không tự tham chiếu. Không nhầm test PASS với nghiệm thu, nhận file với duyệt bàn giao hay completed với go-live; không tự ký/gửi tài liệu/deploy. Dùng chung Codex/Claude Code.
+- Bổ sung software-unit-test, software-integration-test và software-system-test từ GitHub skills và tài liệu primary. Phải kế thừa Requirement/Specification/Architecture/Detail Design đã duyệt còn hiệu lực, Coding và các cổng trước phù hợp đúng candidate. Có chiến lược riêng từng cấp, test plan/case/report/defect, traceability, dữ liệu/môi trường cô lập, setup/cleanup/readiness, evidence/raw status, lịch sử run/retry/flaky và retest theo revision thật. Phân biệt code/test design/execution/approval, mock với giao tiếp thật, schema với contract và System Test với UAT. Dùng cùng nguồn Codex/Claude Code, có plan-only/run-only/review-only, không bịa kết quả hay tự chuyển cổng.
+- Bổ sung software-coding ngay trong bộ skill hiện có bằng nguồn GitHub Agent Skills và tài liệu primary. Trước triển khai phải kiểm tra Requirement, Specification, Architecture và Detail Design đã duyệt còn hiệu lực, checksum/approval và sự nhất quán input_baselines. Có kế hoạch hạng mục, truy vết tới file/code, kiểm chứng thực, review-only, report vấn đề, sửa/chạy lại và resume an toàn với thay đổi cục bộ. Dùng chung Codex/Claude Code; không tự viết mã khi thiếu baseline, không dùng test trong Coding để thay cổng Unit Test, không tự deploy hoặc tạo project khác.
+- Thiết kế Architecture Design và Detail Design trong bộ skill hiện có, tham khảo GitHub skill và tài liệu primary như C4, arc42, MADR và OpenAPI. Architecture phải kế thừa Requirement/Specification đã duyệt; Detail Design phải kế thừa thêm Architecture đã duyệt. Report hybrid Markdown + HTML/CSS offline; diagram_editing=both bằng model JSON chung và thao tác trực quan SVG, có nhập/xuất draft và kiểm tra phiên bản/baseline trước duyệt lại. Có review-only, báo cáo vấn đề với bằng chứng/truy vết/cờ chặn, mẫu ADR/hợp đồng khi liên quan. Dùng chung Codex CLI/IDE và Claude Code; không tự gọi nhiều agent, tạo project khác, cài global hoặc viết mã sản phẩm trước giai đoạn Coding.
+- Bổ sung Specification trong chính bộ skill hiện tại bằng cách chọn lọc github/spec-kit, alirezarezvani/claude-skills/engineering/skills/spec-driven-workflow và coresource-ai/skills/skills/spec-writer. Có mục tiêu/phạm vi, SPEC và AC truy vết Requirement, scenario/biên/lỗi, NFR đo được, dữ liệu logic/giao diện khi liên quan, checklist và report vấn đề có bằng chứng. Chọn Spec gọn/mở rộng theo quy mô, giữ các giai đoạn Architecture/Detail Design/Coding riêng, hỗ trợ cùng nguồn trên Codex và Claude Code; không tự cài công cụ nguồn hay khởi tạo dự án khác.
+- Hỗ trợ cùng nguồn SKILL.md trên Codex CLI/IDE và Claude Code; không bắt buộc công cụ chỉ có ở một host. Có cách nạp/cài theo dự án và ví dụ gọi trên cả hai nền tảng.
+- Bổ sung Requirement bằng cách chọn lọc từ seekdevcore/sk-requirements-engineering-theskill và obra/superpowers: khai thác/phân tích/xác nhận yêu cầu, stakeholder, AS-IS/TO-BE, REQ/NFR, AC, EARS/Gherkin tùy chọn và backlog theo nhu cầu. Giữ ranh giới Requirement → Spec, không tự triển khai sớm. Ghi nguồn, thay đổi và giấy phép cho phần điều chỉnh.
+- Tách thành một skill điều phối software-lifecycle và 10 skill riêng: software-requirement, software-specification, software-architecture, software-detail-design, software-coding, software-unit-test, software-integration-test, software-system-test, software-uat, software-handover.
+- Mỗi skill riêng có SKILL.md và agents/openai.yaml; dùng chung hồ sơ dự án và tài liệu tham chiếu từ skill điều phối. Có thể sửa riêng hướng dẫn một skill rồi yêu cầu chạy lại giai đoạn đó.
+- Phân biệt pipeline (sau duyệt thì đi bước tiếp) và single_stage (chỉ sửa/chạy lại một bước rồi dừng, kể cả sau duyệt). Ghi chế độ vào state để tiếp tục phiên cũ đúng hành vi.
+- Chạy lại đầu ra đã trình/đã duyệt phải giữ bản cũ, tạo phiên bản mới và đánh giá tác động; chỉ chạy lại test thì lưu report riêng, không tự sửa code/test. Không tự chạy lại toàn bộ dự án.
+- Sửa skill không tự thay đổi đầu ra các dự án cũ; chỉ chạy lại khi được yêu cầu. Lưu metadata đường dẫn/checksum hướng dẫn thực dùng cho lần chạy.
+- SKILL.md với name/description hợp lệ và quy tắc điều phối, duyệt, tiếp tục, thay đổi phạm vi.
+- Tài liệu tham chiếu mô tả đầu ra/điều kiện hoàn thành từng giai đoạn và cấu trúc trạng thái.
+- agents/openai.yaml để nhận diện và gợi ý gọi skill.
+- Kiểm tra tính hợp lệ và kiểm tra logic các tình huống: dự án mới, duyệt một giai đoạn, yêu cầu sửa, thay đổi sau duyệt, tiếp tục phiên cũ và thiếu môi trường test.
+
+Ví dụ sử dụng:
+“Dùng $software-lifecycle khởi tạo dự án quản lý kho từ tài liệu này. Hãy tạo Requirement trước và chờ tôi duyệt.”
+“Duyệt Requirement v1 của dự án kho, hãy tạo Specification.”
+“Yêu cầu sửa Specification v1: bổ sung quy tắc hủy phiếu.”
+“Tiếp tục dự án kho từ trạng thái đã lưu.”

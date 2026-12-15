@@ -1,0 +1,5 @@
+interface:
+  display_name: "Requirement — yêu cầu khách hàng"
+  short_description: "Tạo, rà soát và báo cáo vấn đề Requirement"
+  default_prompt: "Dùng $software-requirement rà soát Requirement trong dự án hiện tại, báo cáo vấn đề có bằng chứng và đề xuất xử lý; chỉ report, chưa sửa nguồn hoặc chuyển bước."
+

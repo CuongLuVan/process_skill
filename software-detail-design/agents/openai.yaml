@@ -1,0 +1,5 @@
+interface:
+  display_name: "Detail Design — thiết kế chi tiết"
+  short_description: "Detail Design kế thừa baseline, report và sơ đồ tương tác"
+  default_prompt: "Dùng $software-detail-design kế thừa Requirement, Specification và Architecture đã duyệt, tạo thiết kế chi tiết và report Markdown + HTML/CSS với sơ đồ sửa bằng mã/trực quan, rồi chờ tôi duyệt trước Coding."
+

@@ -1,0 +1,5 @@
+interface:
+  display_name: "Integration Test — kiểm thử tích hợp"
+  short_description: "Integration Test ranh giới thật, contract và report"
+  default_prompt: "Dùng $software-integration-test kế thừa Requirement, Specification, Design, Coding và Unit Test đã duyệt, kiểm thử các ranh giới tích hợp đúng candidate, report bằng chứng thực rồi chờ tôi duyệt trước System Test."
+

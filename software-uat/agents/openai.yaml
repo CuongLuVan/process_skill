@@ -1,0 +1,5 @@
+interface:
+  display_name: "UAT — kiểm thử chấp nhận người dùng"
+  short_description: "UAT nghiệp vụ, evidence và xác nhận nghiệm thu thật"
+  default_prompt: "Dùng $software-uat kế thừa baseline đã duyệt và đúng candidate của repo hiện tại, chuẩn bị/hỗ trợ UAT, report kết quả thật và trình người có quyền quyết định nghiệm thu; không tự ký hoặc chuyển bước."
+

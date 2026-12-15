@@ -1,0 +1,4 @@
+interface:
+  display_name: "Quy trình phát triển phần mềm"
+  short_description: "Tự chuyển bước sạch, dừng khi lỗi và báo cáo Excel"
+  default_prompt: "Dùng $software-lifecycle khởi tạo hoặc tiếp tục dự án phần mềm, tự chuyển bước khi sạch theo stop_on_issue, dừng khi có vấn đề hoặc cần xác nhận thật và xuất báo cáo Excel cho mọi bước."

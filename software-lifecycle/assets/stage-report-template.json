@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "is_template": true,
+  "project_id": "TEMPLATE-chua-khoi-tao-du-an",
+  "run_id": "template-only",
+  "generated_at": "not_recorded-template-only",
+  "summary": "Mẫu báo cáo, chưa thực hiện dự án hoặc kiểm tra nào.",
+  "stage": "requirement",
+  "version": 1,
+  "stage_status": "not_started",
+  "execution_mode": "pipeline",
+  "progression_policy": "stop_on_issue",
+  "operation_mode": "execute",
+  "baseline_valid": false,
+  "output_ready": false,
+  "confirmation_required": false,
+  "policy_authorization": {},
+  "human_confirmation": {},
+  "checks": [],
+  "issues": [],
+  "artifacts": [],
+  "traceability": []
+}

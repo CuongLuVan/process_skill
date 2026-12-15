@@ -1,0 +1,5 @@
+interface:
+  display_name: "Architecture Design — thiết kế kiến trúc"
+  short_description: "Thiết kế Architecture, report hybrid và sơ đồ tương tác"
+  default_prompt: "Dùng $software-architecture kế thừa Requirement và Specification đã duyệt của repo hiện tại, tạo thiết kế và báo cáo Markdown + HTML/CSS cùng sơ đồ sửa bằng JSON/trực quan, rồi chờ tôi duyệt."
+

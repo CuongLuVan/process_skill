@@ -1,0 +1,5 @@
+interface:
+  display_name: "System Test — kiểm thử hệ thống"
+  short_description: "System Test nghiệp vụ/NFR, baseline và report thực"
+  default_prompt: "Dùng $software-system-test kế thừa Requirement, Specification, Design và các cổng Coding/Unit/Integration đã duyệt, kiểm thử hệ thống và NFR trong phạm vi, báo cáo bằng chứng rồi chờ tôi duyệt trước UAT."
+
