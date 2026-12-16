@@ -1,0 +1,67 @@
+BỘ 11 SKILL QUY TRÌNH PHẦN MỀM — HƯỚNG DẪN ĐA NỀN TẢNG
+Cập nhật: 2026-12-16
+
+1. Một bộ nguồn, nhiều AI
+
+Giữ nguyên 11 thư mục software-* ngang cấp. Dùng chung phương pháp, template, script và hồ sơ dự án; không tạo phiên bản riêng cho từng hãng. Metadata agents/openai.yaml dành cho Codex, host khác đọc SKILL.md và reference. Hướng dẫn chi tiết, câu lệnh và nguồn chính thức: software-lifecycle/references/multi-host-guide.md. Ma trận khả năng: software-lifecycle/references/host-compatibility.md.
+
+2. Tổng hợp đủ 11 skill
+
+01 software-lifecycle: điều phối dự án và 10 giai đoạn, state/log/phiên bản/truy vết/issue/Excel.
+02 software-requirement: tiếp nhận, phân tích, viết/review/report yêu cầu khách hàng.
+03 software-specification: đặc tả hành vi, AC, dữ liệu, biên/lỗi/NFR từ Requirement đã duyệt.
+04 software-architecture: kiến trúc, ADR, module/phụ thuộc/chất lượng từ Requirement + Spec đã duyệt; report hybrid và sơ đồ tương tác.
+05 software-detail-design: module/API/schema/thuật toán/DI/test intent, kế thừa thêm Architecture đã duyệt; report hybrid và sơ đồ.
+06 software-coding: code/config/migration/docs từ Requirement + Spec + cả hai Design đã duyệt; kiểm tra/test và report.
+07 software-unit-test: Unit Test và evidence trên chuỗi baseline đến Coding đã duyệt.
+08 software-integration-test: kiểm giao tiếp/boundary thật, kế thừa thêm Unit Test đã duyệt.
+09 software-system-test: System/E2E/regression/NFR phù hợp, kế thừa thêm Integration Test đã duyệt.
+10 software-uat: kịch bản, evidence và nghiệm thu thật của người có thẩm quyền, kế thừa thêm System Test đã duyệt.
+11 software-handover: inventory/docs/receipt và chấp nhận bàn giao thật, kế thừa thêm UAT đã duyệt; không tự deploy.
+
+Architecture/Detail Design/Coding cùng áp dụng Software Engineering Coding Standards SE-01…SE-10 tại software-lifecycle/references/engineering-coding-standards.md. Mô tả chuyên môn đầy đủ: mo-ta-bo-skill.txt.
+
+3. Nạp theo công cụ
+
+Codex CLI/IDE: .agents/skills/<name>/SKILL.md, gọi $software-lifecycle hoặc skill giai đoạn.
+Claude Code: .claude/skills/<name>/SKILL.md, gọi /software-lifecycle hoặc skill giai đoạn.
+OpenCode: .opencode/skills/<name>/SKILL.md, yêu cầu agent nạp skill theo tên.
+Gemini CLI: .gemini/skills/<name>/SKILL.md, kiểm tra /skills list và /skills reload theo phiên bản.
+Aider: --read hoặc /read context stage, baseline và các tệp cần thiết; không giả định native skill discovery.
+Ollama: backend qua OpenCode/Aider có quyền file/shell; chat Ollama riêng chỉ soạn/review ngữ cảnh được cung cấp.
+GitHub Copilot/Cursor/IDE AI khác: agent đọc tệp skill/context qua đường dẫn hoặc đính kèm trong chat; bộ này không tự cấu hình discovery riêng từng IDE.
+AI chat khác: cung cấp context/input/evidence thật; thiếu công cụ thì chưa thể tự kiểm tra repo/test/hash/Excel.
+
+4. Installer native (Python 3.9+)
+
+Xem trước, không ghi:
+  python scripts/install_skills.py --project "D:/duong-dan/du-an" --host opencode
+
+Thực hiện khi chủ động cài:
+  python scripts/install_skills.py --project "D:/duong-dan/du-an" --host opencode --apply
+  python scripts/install_skills.py --project "D:/duong-dan/du-an" --host gemini --apply
+
+--host both vẫn là Codex + Claude. --host all thêm OpenCode + Gemini CLI. Không có --apply thì không cài. Windows junction/Linux-macOS symlink trỏ cùng nguồn, không tải host/model, sửa config hay ghi đè xung đột. OpenCode/Gemini cũng có thể nhận .agents/skills; nếu đã nhận cùng nguồn thì không cần thêm vị trí native. Giữ nguồn ổn định và tránh bản trùng khác nội dung.
+
+5. Context cho Aider và AI khác
+
+  python scripts/build_host_context.py --skill software-coding --output dist/contexts/software-coding.md
+
+Thay software-coding bằng bất kỳ một trong 11 tên skill. Một skill mỗi lần; bản lifecycle không nhúng SKILL.md của mọi stage. Context gồm Markdown liên quan, không có dữ liệu dự án, code, JSON/CSV/HTML/JS/Python; các tệp đó phải nạp/chạy riêng khi cần. Script không gọi AI hoặc thực hiện workflow. Sau sửa skill sinh lại context; --replace chỉ làm mới bản đã sinh.
+
+Từ thư mục dự án đích, ví dụ bộ skill đặt tại D:/Cuong/quy_trinh:
+  aider --no-auto-commits --no-dirty-commits --no-gitignore --read "D:/Cuong/quy_trinh/dist/contexts/software-coding.md"
+
+Nếu repo chưa có Git và không muốn khởi tạo, thêm --no-git. Chỉ định provider/model theo môi trường thật. /read cho baseline/chỉ dẫn chỉ đọc, /add cho file được phép sửa, /run cho lệnh kiểm tra được phép khi cần. Không suy đoán Aider đã nạp mọi reference hoặc chạy script chỉ vì có tên tệp trong context.
+
+Với Ollama: cấu hình OpenCode/Aider theo tài liệu chính thức được dẫn trong multi-host-guide.md. Aider dùng --model ollama_chat/MODEL_DA_CO với ID model thật; không tự tải model hoặc đổi server/context/credentials. ollama launch opencode là lệnh người dùng thiết lập môi trường, installer skill không chạy nó.
+
+6. Quy tắc không đổi khi chuyển host/model
+
+Pipeline stop_on_issue: bước sạch, baseline hợp lệ, kiểm tra đạt có evidence và Excel đã xuất/kiểm tra thì tiếp tục; bất kỳ vấn đề/câu hỏi/thiếu kiểm chứng thì dừng ở bước hiện tại và report. Excel có hoặc không có issue đều phải là .xlsx thật. UAT/Handover cần xác nhận thật. single_stage chỉ xử lý một bước; review-only/plan-only/run-only không tự chuyển bước.
+
+Chỉ một host ghi một dự án tại một thời điểm. Host mới phải đọc state/log/manifest/baseline/issue/report và điểm dừng trước khi tiếp tục. Không đổi quyền, tự commit/push/deploy hoặc bỏ cổng chất lượng khi đổi host. Nếu thiếu công cụ/context thì lưu checkpoint, báo BLOCKED/NOT_RUN, không hứa pipeline nền hoặc bịa PASS/hash/approval/Excel.
+
+7. Kiểm chứng
+
+Hỗ trợ được thiết kế theo tài liệu host và kiểm thử helper. Chưa có xác nhận end-to-end trên mọi host/model/IDE hoặc dự án khách hàng. Cần kiểm tra nạp skill/context và thực thi có evidence tại môi trường đích. Gói tổng hợp mới: dist/software-lifecycle-multi-host.zip; gói tên cũ vẫn giữ tương thích.

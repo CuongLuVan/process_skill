@@ -15,6 +15,10 @@ Phải có Requirement, Specification, Architecture, Detail Design. Nêu thiếu
 
 Phạm vi được giao, ngoài phạm vi, convention/stack và các thay đổi đang có của người dùng cần giữ. Các quyết định chưa đủ từ thiết kế và cách xử lý.
 
+## Software Engineering Coding Standards
+
+Điền [ma trận SE-01…SE-10](../../software-lifecycle/assets/engineering-standards-review-template.md) theo [hợp đồng kỹ thuật](../../software-lifecycle/references/engineering-coding-standards.md), lồng trong báo cáo này. Dẫn file/config/convention thực và quyết định pattern/DI/tái sử dụng logic; chỉ ra thay đổi cấu trúc nếu có cùng đánh giá tác động/baseline. Báo kiểm chứng tương thích chức năng hiện có, validation/quyền/lỗi/secrets, hiệu năng và tài liệu cập nhật; không chỉ đánh dấu “tuân thủ” chung chung.
+
 ## Hạng mục triển khai
 
 | Work ID | REQ/NFR/SPEC/AC/ARCH/DD | Nội dung | File/module dự kiến/thực tế | Phụ thuộc | Kiểm chứng dự kiến | Tiến độ thực tế |
@@ -24,8 +28,8 @@ planned/in_progress/implemented/verified/blocked là tiến độ, không phải
 
 ## Mã nguồn và truy vết
 
-| REQ/NFR | SPEC/AC | ARCH | DD | File/symbol thực | Added/modified/deleted | Bằng chứng kiểm tra |
-| --- | --- | --- | --- | --- | --- | --- |
+| REQ/NFR | SPEC/AC | ARCH | DD | File/symbol thực | Added/modified/deleted | Lý do thay đổi | Bằng chứng kiểm tra |
+| --- | --- | --- | --- | --- | --- | --- | --- |
 
 Nêu config/dependency/lockfile/migration/test liên quan; diff/revision và artifact xóa. Không chỉ liệt kê code được Git track mà bỏ untracked thuộc phạm vi. Không nhân bản repo hoặc đưa secrets vào hồ sơ.
 
@@ -35,6 +39,8 @@ Nêu config/dependency/lockfile/migration/test liên quan; diff/revision và art
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 
 Chỉ điền kết quả thật. Build/lint/type/contract/test/smoke là kiểm tra khác nhau. Nếu code sửa sau lệnh chạy, ghi kiểm tra lại cần thiết; không coi test trong Coding là đã duyệt giai đoạn Unit Test.
+
+Tách kết quả Unit Test, Integration Test, E2E Test phù hợp và hồi quy; Lint và Static Analysis theo toolchain, warnings quan trọng mới/cũ cùng cách xử lý. Thiếu môi trường không phải NOT_APPLICABLE; chưa chạy ghi NOT_RUN/BLOCKED và điều kiện mở chặn. Nếu không áp dụng một loại test/check, nêu lý do phạm vi cụ thể. Báo đo performance nếu thực sự chạy, không dùng nhận xét code thay số đo.
 
 ## Review, vấn đề và giới hạn
 

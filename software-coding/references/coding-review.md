@@ -8,6 +8,8 @@ Review-only không sửa code, config, lockfile, tài liệu nguồn, state ho�
 
 ## Kiểm tra nội dung
 
+Đọc [Software Engineering Coding Standards](../../software-lifecycle/references/engineering-coding-standards.md) và dùng [ma trận SE-01…SE-10](../../software-lifecycle/assets/engineering-standards-review-template.md) trong report. Kiểm kế thừa kiến trúc/convention, MVC/phân lớp/module/SoC khi phù hợp, SOLID/DRY/KISS/YAGNI, Clean Code, DI/pattern có lý do, security, performance, Unit/Integration/E2E, Lint/Static Analysis/warnings và documentation. Không kết luận vi phạm chỉ vì thiếu MVC/DI container/pattern khi không phù hợp hệ thống; phải có ảnh hưởng hoặc convention/yêu cầu cụ thể. Thiếu bằng chứng kiểm tra quan trọng là thiếu bằng chứng, không phải đã đạt.
+
 | Nhóm | Điều cần đối chiếu |
 | --- | --- |
 | Kế thừa | Requirement/Spec/Architecture/DD còn hiệu lực và tham chiếu cùng chuỗi đầu vào? |

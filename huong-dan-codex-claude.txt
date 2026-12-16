@@ -1,3 +1,11 @@
+BỔ SUNG HỖ TRỢ NHIỀU AI HOST (2026-12-16)
+
+Toàn bộ 11 skill dùng cùng nguồn cho Codex, Claude Code, OpenCode, Gemini CLI; Aider dùng context chỉ đọc; Ollama làm model backend qua agent như OpenCode/Aider. GitHub Copilot, Cursor và AI khác dùng adapter tệp/prompt theo khả năng thực của host. Đây là phần mở rộng ưu tiên đối với những mô tả chỉ nói Codex/Claude Code trong hướng dẫn cũ, không thay phương pháp hoặc policy.
+
+Installer hỗ trợ --host codex, claude, opencode, gemini, both (Codex+Claude như cũ), all (bốn host native). Mặc định preview, chỉ --apply mới tạo liên kết; không cài host/model hoặc sửa cấu hình. Aider/Ollama không có đích cài skill riêng trong installer: dùng scripts/build_host_context.py --skill <tên-skill> --output <file-context.md> và nạp theo hướng dẫn.
+
+Tổng hợp đủ 11 skill và hướng dẫn mới: huong-dan-da-nen-tang.txt; chi tiết chính thức/câu lệnh/giới hạn: software-lifecycle/references/multi-host-guide.md và host-compatibility.md. Cả bộ giữ stop_on_issue, báo Excel mọi bước, Software Engineering Coding Standards theo stage, human UAT/Handover và hỗ trợ sửa/chạy lại riêng bước. Ollama chat hoặc AI không có file/shell chỉ soạn/review phần được cung cấp; không tự chạy test/hash/XLSX hoặc pipeline nền. Chưa xác minh end-to-end trên mọi host/model; không suy từ việc có context ra kết quả đã chạy.
+
 QUY TẮC BỔ SUNG: TỰ CHUYỂN BƯỚC VÀ BÁO CÁO EXCEL
 
 Dự án mới qua software-lifecycle mặc định pipeline + progression_policy=stop_on_issue. Khi giai đoạn sạch, baseline hợp lệ, kiểm tra bắt buộc PASS có bằng chứng và Excel xuất/kiểm tra thành công, AI ghi thông qua policy_auto rồi tự chạy skill kế tiếp. Có bất kỳ vấn đề/câu hỏi chưa xử lý, dù Minor/Observation, thì dừng đúng bước hiện tại và báo người dùng. Mọi bước/lần chạy đều có Excel .xlsx, kể cả không có vấn đề; báo cáo tổng hợp ở docs/lifecycle/<project-id>/reports/project-progress.xlsx.
@@ -9,6 +17,16 @@ Các mô tả “chờ duyệt” mặc định bên dưới áp dụng manual/c
 Ví dụ: “Đọc software-lifecycle/SKILL.md. Khởi tạo dự án từ tài liệu này […], chạy pipeline stop_on_issue: bước sạch thì tiếp tục, có vấn đề/cần xác nhận thì dừng và báo tôi; mọi bước xuất Excel.”
 
 BỘ SKILL CHO CODEX VÀ CLAUDE CODE
+
+BỔ SUNG SOFTWARE ENGINEERING CODING STANDARDS (2026-12-16)
+
+Ba skill software-architecture, software-detail-design, software-coding đọc chung software-lifecycle/references/engineering-coding-standards.md và dùng ma trận SE-01…SE-10 tại software-lifecycle/assets/engineering-standards-review-template.md. Nội dung gồm architecture phù hợp (MVC/Layered/Modular/SoC), SOLID/DRY/KISS/YAGNI, pattern vừa đủ, Clean Code, DI/coupling, security, performance, Unit/Integration/E2E, Lint/Static Analysis/warnings và documentation.
+
+Giữ kiến trúc/convention/baseline đã duyệt, giới hạn phạm vi và đánh giá tác động trước đổi cấu trúc; không tự thêm abstraction hoặc code trùng lặp. Coding phải kiểm chứng tương thích và chạy test phù hợp sau sửa, báo file/lý do/kết quả/rủi ro. Thiết kế ghi kế hoạch/tiêu chí, không giả kết quả thực thi. Thiếu evidence/môi trường ghi BLOCKED/NOT_RUN; báo cả kết quả sạch trong Excel và giữ stop_on_issue.
+
+Cách gọi từ cả hai host khi chưa cài: “Đọc software-coding/SKILL.md. Triển khai yêu cầu […] trong dự án hiện tại từ Requirement/Spec/Architecture/Detail Design đã duyệt. Áp dụng Software Engineering Coding Standards theo repo; kiểm tra/test, cập nhật tài liệu và báo file đã đổi, lý do, kết quả, rủi ro cùng Excel. Không sửa ngoài phạm vi.” Với Architecture/Detail Design thay tên skill và yêu cầu thiết kế, không yêu cầu lập trình trước cổng Coding.
+
+Nếu dùng bản sao skill đã cài, đồng bộ đủ các tệp nguồn đã thay đổi và reference/template chung rồi nạp lại. Nếu dùng liên kết đúng nguồn, lần dùng tiếp theo phải đọc lại tệp hiện tại. Không giả định phiên đang chạy đã tự nạp nội dung mới; chưa thực hiện cài hoặc đồng bộ native discovery chỉ vì sửa hướng dẫn này.
 
 1. Phạm vi
 

@@ -15,6 +15,12 @@ Phải có Requirement và Specification. Ghi phần chưa truy cập được v
 
 REQ/NFR/SPEC/AC trọng yếu, phạm vi trong/ngoài, ràng buộc và chất lượng cần đáp ứng. Không biến giả định thành quyết định đã duyệt.
 
+## Hiện trạng và Software Engineering Coding Standards
+
+Ghi kiến trúc/convention/module tương tự đã khảo sát (đường dẫn), phần kế thừa và thay đổi dự kiến. Áp dụng [SE-01…SE-10](../../software-lifecycle/references/engineering-coding-standards.md) với [ma trận rà soát](../../software-lifecycle/assets/engineering-standards-review-template.md) trong report hiện có: MVC/phân lớp/module/SoC phù hợp, SOLID/DRY/KISS/YAGNI, pattern/DI, security/performance, chiến lược test/lint/static analysis và documentation. Kết quả review thiết kế không phải runtime test PASS.
+
+Mỗi thay đổi cấu trúc có lý do, phương án đơn giản hơn, ảnh hưởng chức năng/caller/API/data/config/test, kế hoạch tương thích/chuyển đổi và baseline/quyết định. Không thêm pattern/abstraction không cần. Ghi danh mục file thực thêm/sửa/xóa và lý do, rủi ro còn tồn.
+
 ## Cấu trúc và tương tác
 
 | ARCH ID | Thành phần/ranh giới | Trách nhiệm | Giao tiếp/phụ thuộc | REQ/SPEC/NFR/AC | Diagram/view ID |

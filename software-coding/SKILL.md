@@ -5,6 +5,14 @@ description: Triển khai, sửa, review và report Coding trong repo hiện t�
 
 # Coding — triển khai mã nguồn
 
+## Tương thích nhiều AI host
+
+Dùng cùng nguồn trên Codex, Claude Code, OpenCode, Gemini CLI và qua adapter context trên Aider, Ollama kết hợp agent, GitHub Copilot/Cursor hoặc AI đọc Markdown. Trước khi dùng host khác, đọc [khả năng và cách nạp](../software-lifecycle/references/host-compatibility.md). Giữ nguyên baseline, scope, evidence, policy và Excel; thiếu file/shell/context thì dừng phần phụ thuộc, không giả kết quả. Chỉ một host ghi một dự án tại một thời điểm.
+
+## Software Engineering Coding Standards
+
+Trước triển khai/review, đọc [tiêu chuẩn kỹ thuật chung](../software-lifecycle/references/engineering-coding-standards.md), áp dụng phần Coding và [ma trận rà soát](../software-lifecycle/assets/engineering-standards-review-template.md). Giữ kiến trúc/convention và baseline đã duyệt; áp dụng SOLID/DRY/KISS/YAGNI, Clean Code, DI và pattern phù hợp, không tạo abstraction/code trùng lặp hoặc sửa ngoài phạm vi. Kiểm chứng validation/quyền/lỗi/secrets, performance và tương thích chức năng hiện có. Sau coding bắt buộc chạy test phù hợp (Unit/Integration/E2E theo ảnh hưởng), Lint/Static Analysis theo toolchain và xử lý cảnh báo quan trọng; thiếu evidence/môi trường phải báo BLOCKED/NOT_RUN, không vượt cổng. Cập nhật tài liệu và báo tệp thêm/sửa/xóa, lý do, kết quả test và rủi ro trong report/Excel.
+
 ## Điều phối và Excel
 
 Luôn đọc [chính sách chuyển bước và báo cáo Excel](../software-lifecycle/references/progression-and-excel.md). Với pipeline `stop_on_issue`, trả kết quả sạch kèm XLSX đã kiểm tra cho điều phối để thông qua bằng `policy_auto` và tiếp tục; mọi issue/câu hỏi chưa xử lý đều dừng tại bước hiện tại và báo người dùng. Có hoặc không có issue đều xuất `.xlsx` cho mỗi lần thực hiện/review/chạy lại và cập nhật báo cáo tổng hợp. Các chỉ dẫn chờ duyệt bên dưới áp dụng `manual` hoặc cổng cần xác nhận thật. `single_stage` không gọi bước khác. UAT và Handover luôn cần xác nhận thật đúng thẩm quyền/version, không dùng policy_auto thay chữ ký.

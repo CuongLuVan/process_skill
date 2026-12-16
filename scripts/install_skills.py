@@ -18,6 +18,13 @@ SKILLS = (
     "software-uat", "software-handover",
 )
 
+HOST_FOLDERS = {
+    "codex": (".agents",), "claude": (".claude",),
+    "opencode": (".opencode",), "gemini": (".gemini",),
+    "both": (".agents", ".claude"),
+    "all": (".agents", ".claude", ".opencode", ".gemini"),
+}
+
 
 def is_link(path):
     if path.is_symlink():
@@ -30,8 +37,9 @@ def is_link(path):
 
 
 def plan_install(source_root, project_root, host):
-    folders = {"codex": (".agents",), "claude": (".claude",),
-               "both": (".agents", ".claude")}[host]
+    if host not in HOST_FOLDERS:
+        raise ValueError(f"Unsupported native skill host: {host}")
+    folders = HOST_FOLDERS[host]
     plan = []
     for folder in folders:
         host_root = project_root / folder
@@ -81,7 +89,8 @@ def create_link(source, destination):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--project", required=True, type=Path)
-    parser.add_argument("--host", choices=("codex", "claude", "both"), default="both")
+    parser.add_argument("--host", choices=tuple(HOST_FOLDERS), default="both",
+                        help="both preserves Codex+Claude; all adds OpenCode+Gemini CLI. Aider/Ollama use the context adapter.")
     parser.add_argument("--apply", action="store_true", help="Create links; without this flag only preview.")
     args = parser.parse_args()
     source_root = Path(__file__).resolve().parent.parent

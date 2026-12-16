@@ -1,5 +1,7 @@
 # Quy trình thiết kế dùng chung Architecture / Detail Design
 
+Trước khảo sát/thiết kế/review, áp dụng [Software Engineering Coding Standards](../../software-lifecycle/references/engineering-coding-standards.md) theo phần Architecture/Detail Design và [ma trận SE-01…SE-10](../../software-lifecycle/assets/engineering-standards-review-template.md). Thể hiện phần kế thừa convention/kiến trúc, pattern/DI có căn cứ, security/performance/test/quality/documentation và ảnh hưởng tương thích; không tự đổi cấu trúc hoặc coi kế hoạch test là kết quả runtime. Đưa ma trận vào deliverable/report, liên kết trong report hybrid và checks/evidence Excel; không tạo model/sơ đồ mâu thuẫn với tài liệu. [Policy chuyển bước/Excel](../../software-lifecycle/references/progression-and-excel.md) ưu tiên với chỉ dẫn chờ duyệt mặc định.
+
 ## Đầu vào và điểm dừng
 
 Thực hiện tại repo hiện tại, đọc quy tắc state/approval và stage-execution của software-lifecycle. Architecture cần Requirement và Specification đã duyệt còn hiệu lực; Detail Design cần thêm Architecture đã duyệt còn hiệu lực. Đối chiếu nội dung manifest, SHA-256 và approval event, không chỉ tin vào chữ approved trong một tệp JSON. Mỗi baseline ghi stage, version, manifest_path, manifest_sha256 và approval_id. Ghi version dưới dạng chuỗi (ví dụ v2).

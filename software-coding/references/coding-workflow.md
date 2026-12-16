@@ -1,5 +1,7 @@
 # Triển khai Coding từ chuỗi baseline đã duyệt
 
+Áp dụng [Software Engineering Coding Standards](../../software-lifecycle/references/engineering-coding-standards.md) từ khảo sát repo đến triển khai/review/báo cáo. Dùng ma trận SE-01…SE-10 trong mẫu report; bắt buộc kiểm chứng và chạy test phù hợp sau coding, Lint/Static Analysis theo toolchain, báo tệp/lý do/kết quả/rủi ro và giữ tương thích. [Policy chuyển bước/Excel](../../software-lifecycle/references/progression-and-excel.md) có ưu tiên đối với các câu chờ duyệt mặc định bên dưới: issue hoặc check chưa đạt thì dừng, không tự vượt cổng bằng report thiếu evidence.
+
 ## 1. Kiểm tra kế thừa trước khi sửa mã
 
 Đọc state, approvals.jsonl, manifest và đầu ra Requirement → Specification → Architecture → Detail Design của project_id hiện có. Dùng cơ chế trong software-lifecycle, không tạo state hay hệ phê duyệt song song.

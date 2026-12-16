@@ -5,6 +5,14 @@ description: Thiết kế, review, report và chạy lại Architecture từ Req
 
 # Architecture Design — thiết kế kiến trúc
 
+## Tương thích nhiều AI host
+
+Dùng cùng nguồn trên Codex, Claude Code, OpenCode, Gemini CLI và qua adapter context trên Aider, Ollama kết hợp agent, GitHub Copilot/Cursor hoặc AI đọc Markdown. Trước khi dùng host khác, đọc [khả năng và cách nạp](../software-lifecycle/references/host-compatibility.md). Giữ nguyên baseline, scope, evidence, policy và Excel; thiếu file/shell/context thì dừng phần phụ thuộc, không giả kết quả. Chỉ một host ghi một dự án tại một thời điểm.
+
+## Software Engineering Coding Standards
+
+Trước phân tích/thiết kế/review, đọc [tiêu chuẩn kỹ thuật chung](../software-lifecycle/references/engineering-coding-standards.md), áp dụng phần Architecture và [ma trận rà soát](../software-lifecycle/assets/engineering-standards-review-template.md). Kế thừa kiến trúc/convention hiện tại; xác định MVC/phân lớp/module/SoC phù hợp, SOLID/DRY/KISS/YAGNI, pattern/DI có căn cứ, security/performance, chiến lược Unit/Integration/E2E và lint/static analysis. Không ép một pattern hoặc đổi cấu trúc hệ thống trước đánh giá tác động và xử lý baseline. Báo thay đổi, lý do, kết quả review, rủi ro trong Markdown/HTML và Excel; không coi chiến lược test là test đã chạy.
+
 ## Điều phối và Excel
 
 Luôn đọc [chính sách chuyển bước và báo cáo Excel](../software-lifecycle/references/progression-and-excel.md). Với pipeline `stop_on_issue`, trả kết quả sạch kèm XLSX đã kiểm tra cho điều phối để thông qua bằng `policy_auto` và tiếp tục; mọi issue/câu hỏi chưa xử lý đều dừng tại bước hiện tại và báo người dùng. Có hoặc không có issue đều xuất `.xlsx` cho mỗi lần thực hiện/review/chạy lại và cập nhật báo cáo tổng hợp. Các chỉ dẫn chờ duyệt bên dưới áp dụng `manual` hoặc cổng cần xác nhận thật. `single_stage` không gọi bước khác. UAT và Handover luôn cần xác nhận thật đúng thẩm quyền/version, không dùng policy_auto thay chữ ký.

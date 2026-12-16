@@ -23,6 +23,8 @@ Các mã giai đoạn và thứ tự phải khớp SKILL.md. Mặc định lưu 
 
 ## Quy ước kết quả test
 
+Architecture, Detail Design và Coding còn phải đáp ứng [Software Engineering Coding Standards](engineering-coding-standards.md), ghi ma trận SE-01…SE-10/evidence theo stage. Thiết kế có chiến lược/contract/test intent phù hợp; Coding thực thi kiểm tra/test phù hợp, Lint/Static Analysis theo toolchain và báo warnings/rủi ro. Chưa chạy hoặc chưa đạt kiểm tra cần thiết không đủ điều kiện tự chuyển bước. Không dùng test trong Coding để duyệt thay Unit/Integration/System Test.
+
 - PASS: đã thực thi trên revision/môi trường xác định và đạt expected result.
 - FAIL: đã thực thi và có sai lệch; liên kết mã lỗi.
 - BLOCKED: có điều kiện cụ thể ngăn thực thi hoặc kết luận; ghi cách mở chặn.

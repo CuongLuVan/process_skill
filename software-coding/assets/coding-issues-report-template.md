@@ -8,6 +8,8 @@ Workspace hiện tại; project_id nếu có; review-id; code revision/hash/diff
 
 ## Kết quả kiểm tra và phát hiện
 
+Đối chiếu [SE-01…SE-10](../../software-lifecycle/references/engineering-coding-standards.md), lồng [ma trận tiêu chuẩn](../../software-lifecycle/assets/engineering-standards-review-template.md) và phân biệt review tĩnh với test đã chạy. Ghi issue có căn cứ về phạm vi/tương thích, code trùng lặp/complexity, DI/pattern, validation/quyền/lỗi/secrets, performance, Unit/Integration/E2E, Lint/Static Analysis/warnings và tài liệu. Báo cả kết quả sạch trong Excel; không tự chạy lệnh/sửa nguồn ngoài quyền của review-only.
+
 | Issue ID | Nhóm / Severity | REQ/SPEC/AC/ARCH/DD | Vị trí và bằng chứng thực | Ảnh hưởng | Đề xuất/cách xác minh | Chặn Unit Test gate? Vì sao? | Trạng thái |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 

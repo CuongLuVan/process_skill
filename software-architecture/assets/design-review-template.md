@@ -8,6 +8,8 @@ Workspace hiện tại; project_id nếu có; stage; review-id; phiên bản/has
 
 ## Kết quả rà soát
 
+Đối chiếu [Software Engineering Coding Standards](../../software-lifecycle/references/engineering-coding-standards.md) và lồng [ma trận SE-01…SE-10](../../software-lifecycle/assets/engineering-standards-review-template.md) theo đúng stage: kiến trúc/convention kế thừa, SOLID/DRY/KISS/YAGNI, pattern/DI vừa đủ, security/performance, test intent, lint/static analysis dự kiến, documentation. Ghi thay đổi file/lý do, tác động tương thích và rủi ro; kết quả review thiết kế không phải test runtime PASS. Liên kết checks/evidence vào Excel dù không có phát hiện.
+
 | Nhóm kiểm tra | Kết quả trong phạm vi | Bằng chứng hoặc giới hạn |
 | --- | --- | --- |
 

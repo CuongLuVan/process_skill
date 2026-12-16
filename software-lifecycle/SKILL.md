@@ -5,6 +5,10 @@ description: Điều phối dự án phần mềm qua yêu cầu, đặc tả, k
 
 # Quy trình phần mềm có phê duyệt
 
+## Tương thích nhiều AI host
+
+Dùng cùng nguồn trên Codex, Claude Code, OpenCode, Gemini CLI và qua adapter context trên Aider, Ollama kết hợp agent, GitHub Copilot/Cursor hoặc AI đọc Markdown. Trước khi dùng host khác, đọc [khả năng và cách nạp](../software-lifecycle/references/host-compatibility.md). Giữ nguyên baseline, scope, evidence, policy và Excel; thiếu file/shell/context thì dừng phần phụ thuộc, không giả kết quả. Chỉ một host ghi một dự án tại một thời điểm.
+
 Vận hành bằng tiếng Việt trừ khi người dùng chọn ngôn ngữ khác. Đây là quy trình trong phiên AI có công cụ phù hợp, không phải daemon, CI hay tự động hóa nền. Không hứa tự tiếp tục khi không có lượt làm việc hoặc công cụ kích hoạt.
 
 Bộ skill hỗ trợ Codex CLI/IDE và Claude Code bằng cùng nguồn SKILL.md; đọc [references/host-compatibility.md](references/host-compatibility.md) khi cần nạp skill hoặc chuyển host. Dùng hồ sơ dự án tuần tự, không để hai host cùng ghi một dự án đồng thời.

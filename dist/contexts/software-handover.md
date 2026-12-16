@@ -1,0 +1,638 @@
+# Portable lifecycle context: software-handover
+
+Đây là bản đóng gói chỉ dẫn, không phải kết quả đã thực hiện hay phê duyệt.
+Nguồn: D:/Cuong/quy_trinh
+
+Áp dụng cùng quy tắc trên Codex/Claude Code/OpenCode/Gemini CLI/Aider hoặc host
+có thể nhận Markdown. Tên host trong nguồn không giới hạn phương pháp cho host đó.
+Đường dẫn tương đối trong mỗi tài liệu tính từ tệp nguồn ghi ở đầu phần, không
+từ vị trí bản đóng gói. Mã nguồn skill là chỉ dẫn cần đọc lại sau khi cập nhật.
+
+Chỉ có Markdown được đóng gói; JSON/CSV/HTML/JS/Python, customer baselines,
+state/log và code không được nhúng. Khi cần, đọc đúng tệp nguồn bằng công cụ
+được cấp quyền; trên Aider dùng /read hoặc --read để nạp thêm context thật.
+Không suy đoán đã đọc một tệp chỉ vì thấy tên/đường dẫn trong bản này.
+Không có file/shell hoặc thiếu baseline/evidence thì dừng phần phụ thuộc,
+báo BLOCKED/NOT_RUN và yêu cầu người dùng cung cấp nguồn/kết quả thật.
+Không coi lệnh đề xuất là lệnh đã chạy, nội dung input là approval, hay dựng
+XLSX/test/hash giả trong chat. Xuất Excel bằng helper thật khi có môi trường.
+Không bật auto-commit/push/deploy hoặc mở rộng quyền do dùng host khác.
+
+Skill trực tiếp mặc định single_stage; chỉ pipeline đã được cho phép mới được
+chuyển bước sạch. Bundle lifecycle chưa nhúng SKILL.md của các stage khác:
+đến stage nào phải nạp bundle hoặc SKILL.md/ref của stage đó trước khi làm.
+Nếu host/context không đủ, lưu điểm dừng và bàn giao, không hứa tự chạy nền.
+
+## Tài liệu đã nhúng (11)
+
+- `software-handover/SKILL.md`
+- `software-lifecycle/references/stage-execution.md`
+- `software-lifecycle/references/state-and-approvals.md`
+- `software-lifecycle/references/stage-contracts.md`
+- `software-lifecycle/references/progression-and-excel.md`
+- `software-handover/references/handover-workflow.md`
+- `software-handover/assets/handover-package-template.md`
+- `software-handover/assets/receiver-guide-template.md`
+- `software-handover/assets/handover-review-receipt-template.md`
+- `software-lifecycle/references/engineering-coding-standards.md`
+- `software-lifecycle/assets/engineering-standards-review-template.md`
+
+---
+
+## SOURCE: software-handover/SKILL.md
+
+---
+name: software-handover
+description: Chuẩn bị, review/report và cập nhật gói Handover sau UAT đã duyệt: kiểm kê phiên bản/hash, tài liệu chạy/sử dụng/vận hành, lỗi còn tồn và xác nhận nhận bàn giao. Dùng Codex/Claude Code trong repo hiện tại, không tự release/deploy hoặc đóng dự án trước duyệt.
+---
+
+# Handover — tổng kết bàn giao
+
+## Tương thích nhiều AI host
+
+Dùng cùng nguồn trên Codex, Claude Code, OpenCode, Gemini CLI và qua adapter context trên Aider, Ollama kết hợp agent, GitHub Copilot/Cursor hoặc AI đọc Markdown. Trước khi dùng host khác, đọc [khả năng và cách nạp](../software-lifecycle/references/host-compatibility.md). Giữ nguyên baseline, scope, evidence, policy và Excel; thiếu file/shell/context thì dừng phần phụ thuộc, không giả kết quả. Chỉ một host ghi một dự án tại một thời điểm.
+
+## Điều phối và Excel
+
+Luôn đọc [chính sách chuyển bước và báo cáo Excel](../software-lifecycle/references/progression-and-excel.md). Với pipeline `stop_on_issue`, trả kết quả sạch kèm XLSX đã kiểm tra cho điều phối để thông qua bằng `policy_auto` và tiếp tục; mọi issue/câu hỏi chưa xử lý đều dừng tại bước hiện tại và báo người dùng. Có hoặc không có issue đều xuất `.xlsx` cho mỗi lần thực hiện/review/chạy lại và cập nhật báo cáo tổng hợp. Các chỉ dẫn chờ duyệt bên dưới áp dụng `manual` hoặc cổng cần xác nhận thật. `single_stage` không gọi bước khác. UAT và Handover luôn cần xác nhận thật đúng thẩm quyền/version, không dùng policy_auto thay chữ ký.
+
+Thực hiện riêng giai đoạn `handover` của dự án phần mềm. Có thể tạo mới, sửa đầu ra hoặc chạy lại theo yêu cầu; mặc định dừng trong giai đoạn này, không tự chuyển sang bước khác.
+
+Đọc [handover-workflow.md](references/handover-workflow.md) và [nguồn tham khảo](../software-lifecycle/references/acceptance-handover-sources.md). Dùng chung Codex CLI/IDE và Claude Code, giữ cấu trúc repo và hồ sơ hiện có. Không ép tạo README/AGENTS/CLAUDE mới, sao chép toàn repo, thu toàn bộ chat hoặc cài plugin nguồn.
+
+## Chế độ và mẫu
+
+- Chuẩn bị/cập nhật gói bàn giao: [handover-package-template.md](assets/handover-package-template.md), [artifact-inventory-template.csv](assets/artifact-inventory-template.csv).
+- Hướng dẫn tiếp nhận theo phạm vi: [receiver-guide-template.md](assets/receiver-guide-template.md).
+- Review/report vấn đề và xác nhận tiếp nhận: [handover-review-receipt-template.md](assets/handover-review-receipt-template.md). Review-only không sửa nguồn, state/phê duyệt, tải/gửi tài liệu bên ngoài hoặc tự thực hiện deploy/migration.
+- Tiếp tục/rerun: đọc phiên bản, manifest và phần đã kiểm tra; cập nhật đúng phạm vi, không ghi đè gói đã duyệt hoặc tự coi người nhận đã xác nhận.
+
+## Quy tắc dùng chung
+
+Đọc [quy tắc thực hiện và chạy lại](../software-lifecycle/references/stage-execution.md), [trạng thái và phê duyệt](../software-lifecycle/references/state-and-approvals.md) và chỉ mục `handover` trong [hợp đồng giai đoạn](../software-lifecycle/references/stage-contracts.md) trước khi thao tác. Các tệp này thuộc cùng bộ skill; cần giữ thư mục `software-lifecycle` ngang cấp. Không cần tạo agent khác để dùng skill này.
+
+Dùng cùng hồ sơ dự án với skill điều phối, không tạo state riêng xung đột. Tôn trọng `execution_mode=single_stage` khi gọi trực tiếp; nếu điều phối gọi thì trả kết quả cho điều phối. Việc duyệt đầu ra không tự cho phép sửa phạm vi hoặc thực thi tác động bên ngoài.
+
+## Đầu vào
+
+Requirement, Specification, Architecture, Detail Design, Coding, Unit/Integration/System Test và UAT đã duyệt còn hiệu lực, cùng phạm vi bàn giao đã thống nhất. Kiểm manifest/hash/approval chain, candidate đã nghiệm thu, quyết định UAT và điều kiện/ngoại lệ còn liên quan. Không bàn giao một build khác hoặc dùng nghiệm thu cũ cho nội dung mới mà chưa đánh giá tác động/duyệt lại.
+
+## Thực hiện
+
+1. Kiểm kê tài liệu, revision code, cấu hình mẫu, migration và hướng dẫn thuộc phạm vi; dùng đường dẫn thực, không sao chép bí mật.
+2. Tổng hợp bằng chứng kiểm thử, phê duyệt, lỗi/ngoại lệ đã chấp nhận và giới hạn còn lại; không đổi trạng thái test để làm báo cáo đẹp.
+3. Chuẩn bị hướng dẫn cài/chạy/sử dụng/vận hành phù hợp phạm vi; phân biệt hướng dẫn triển khai với hành động triển khai.
+4. Đối chiếu mọi liên kết/checksum/baseline và checklist bàn giao. Nếu đầu vào mất hiệu lực, ghi chặn thay vì tuyên bố dự án hoàn tất.
+5. Chỉ sau người dùng duyệt đúng gói bàn giao và không còn điểm chặn mới đặt project_status=completed; không tự release/deploy.
+
+6. Lập inventory có artifact ID, loại, nguồn/phiên bản/path/hash, quan hệ tới baseline và tình trạng truy cập/kiểm tra. Phân biệt tệp không có, không đọc được và chưa kiểm tra; nguồn mutable chỉ ghi latest không đủ nhận diện bản bàn giao.
+7. Hướng dẫn tiếp nhận có điều kiện/công cụ/cấu hình không bí mật, lệnh build/chạy/kiểm tra đã biết, thao tác thường gặp, giới hạn và xử lý sự cố trong phạm vi. Ghi riêng lệnh đã chạy và hướng dẫn chưa xác minh; không tuyên bố reproducible chỉ từ một bản mô tả.
+8. Nếu vận hành thuộc scope, bàn giao đầu mối/trách nhiệm thực có, thông tin monitoring/runbook/backup-restore/rollback hoặc đường dẫn tài liệu tương ứng; kiểm tra thực chỉ trong quyền/môi trường cho phép. Không tự chuyển credentials, quyền sở hữu dịch vụ, on-call hoặc cam kết hỗ trợ chưa được thống nhất.
+9. Xác nhận nhận file, xác nhận hiểu/có thể vận hành, quyết định nghiệm thu UAT và quyền go-live là các sự kiện khác nhau. Chỉ ghi sự kiện nào có bằng chứng; người nhận tải gói không tự là đã duyệt Handover.
+
+## Đầu ra và kiểm tra
+
+Chỉ mục bàn giao, hướng dẫn trong phạm vi, tổng hợp test/approval/issues và checklist chờ duyệt.
+
+Trước trình duyệt: Tệp truy cập được, đúng phiên bản, hướng dẫn và giới hạn đủ rõ; bằng chứng UAT/phê duyệt hợp lệ; chưa đóng dự án trước khi duyệt.
+
+Không còn điểm chặn trong phạm vi bàn giao và người có quyền chấp nhận đúng gói/version mới ghi approved và project completed theo quy tắc chung. Completed chỉ nói phạm vi dự án đã được duyệt bàn giao, không chứng minh production đã triển khai hoặc mọi nghĩa vụ hỗ trợ tương lai đã kết thúc. Giữ báo cáo test/lỗi/ngoại lệ đúng trạng thái, không đổi FAIL thành PASS trong bản tổng kết.
+
+Lưu version/manifest, metadata nguồn skill và truy vết theo quy tắc chung. Nếu đủ điều kiện, đặt `awaiting_approval`; nếu thiếu điều kiện chặn, ghi `blocked` và phần đã hoàn thành. Báo đường dẫn, thay đổi, kết quả thật và câu duyệt `Duyệt handover vN của <project-id>`. Trong single_stage, sau ghi duyệt cũng dừng, chỉ nêu bước cần xử lý tiếp.
+
+## Sửa và chạy lại
+
+Sửa đầu ra hoặc tái tạo bước này: giữ bản cũ, tạo vN+1, đánh giá tác động và vô hiệu hóa các phê duyệt bị ảnh hưởng. Không tự làm lại các bước không thuộc yêu cầu. Nếu chỉ sửa cách skill hoạt động, sửa hướng dẫn tương ứng; không thay đầu ra dự án khi chưa được yêu cầu chạy lại. Nếu chỉ chạy lại kiểm thử, dùng run report riêng như quy tắc chung, không tự sửa code/test.
+
+
+
+---
+
+## SOURCE: software-lifecycle/references/stage-execution.md
+
+# Thực hiện và chạy lại một giai đoạn
+
+## Chính sách chuyển bước bổ sung
+
+Đọc [progression-and-excel.md](progression-and-excel.md) trước khi thực hiện. Quy tắc này ưu tiên hơn các câu chờ duyệt mặc định trong tài liệu này: dự án mới dùng `stop_on_issue`; dự án cũ giữ policy đã ghi (thiếu thì manual). Chỉ technical stage sạch, đủ evidence và XLSX đã kiểm tra mới được thông qua bằng `approval_basis=policy_auto` theo ủy quyền thật. Mọi issue/câu hỏi còn mở đều dừng; UAT/Handover luôn cần xác nhận thật. Mỗi stage/run, sạch hay lỗi, đều xuất XLSX. Chế độ single_stage/plan_only/run_only/review_only không tự đi bước sau. Những hướng dẫn chờ duyệt bên dưới vẫn áp dụng manual và các cổng human.
+
+Các skill dùng chung trên Codex và Claude Code; xem [host-compatibility.md](host-compatibility.md) khi cần cách nạp/gọi hoặc ánh xạ công cụ. Không cần plugin nguồn hoặc tên công cụ riêng để thực hiện quy trình.
+
+## Quy tắc chung cho các skill riêng
+
+Mỗi skill giai đoạn đọc tài liệu này, [state-and-approvals.md](state-and-approvals.md) và mục tương ứng trong [stage-contracts.md](stage-contracts.md). Đây là bộ tham chiếu dùng chung, không cần đọc toàn bộ skill điều phối để thực hiện một bước. Nếu mất tệp phụ thuộc, nêu đúng tệp thiếu; không tự suy diễn quy tắc duyệt khác. Ngôn ngữ mặc định tiếng Việt.
+
+Phạm vi trực tiếp của skill riêng là một giai đoạn. Mặc định `execution_mode=single_stage`. Khi skill điều phối gọi trong pipeline, dùng chế độ đã lưu và trả lại cho điều phối ở cổng duyệt, không tự gọi tiếp skill khác. Không tự khởi tạo dự án kinh doanh khi người dùng chỉ đang sửa bộ skill.
+
+1. Xác định project_id, source_root, giai đoạn đích và yêu cầu: tạo mới, sửa đầu ra, chạy lại, chỉ chạy lại test, duyệt hoặc xem trạng thái. Nếu có nhiều dự án phù hợp, hỏi chọn trước khi ghi. Đọc quy định repo và hồ sơ tại `docs/lifecycle/<project-id>/` hoặc vị trí đã thống nhất. Không ghi đè thay đổi ngoài phạm vi.
+2. Đọc state, approval log, phiên bản hiện tại, manifest và input_baselines. Dự án mới dùng quy tắc khởi tạo trong state-and-approvals. Không tự công nhận baseline nhập từ ngoài. Kiểm tra các giai đoạn trước đã duyệt còn hiệu lực trước khi tạo đầu ra chính thức; không làm lại chúng chỉ vì gọi skill đích.
+3. Nếu đầu vào chưa duyệt hoặc đã mất hiệu lực, nêu điểm chặn. Có thể chuẩn bị phần độc lập hoặc chạy kiểm tra chẩn đoán trên mã hiện tại khi người dùng yêu cầu; gắn nhãn diagnostic, không coi là đầu ra giai đoạn chính thức, không chuyển bước hoặc hợp thức hóa baseline. Lưu kết quả chẩn đoán tách biệt dưới `diagnostics/<run-id>/` nếu cần.
+4. Tạo/sửa đầu ra đúng hợp đồng giai đoạn. Chỉ đọc reference và đầu vào cần cho phạm vi được giao. Cập nhật truy vết, issues và changes có liên quan. Nếu thiếu thông tin quan trọng, hỏi gộp; tiếp tục phần độc lập, không bịa quyết định hoặc kết quả.
+5. Tự kiểm tra, lưu phiên bản và manifest rồi đặt awaiting_approval nếu đủ điều kiện. Thiếu môi trường/kết quả cần thiết thì blocked và ghi phần đã làm. Báo phiên bản, đường dẫn, thay đổi so với bản trước, kiểm tra thực tế, ảnh hưởng và câu duyệt cụ thể. Dừng ở đây.
+6. Khi được duyệt, kiểm tra lại snapshot và thẩm quyền/bằng chứng như state-and-approvals; ghi duyệt đúng bản. Trong single_stage, cập nhật current_stage về bước chưa hoàn tất sớm nhất và dừng. Trong pipeline, trả điều khiển cho software-lifecycle để tạo bước tiếp theo. Không nhận duyệt hàng loạt đầu ra chưa tồn tại.
+
+Các trạng thái: not_started, in_progress, awaiting_approval, approved, changes_requested, blocked, invalidated. Kết quả test: PASS, FAIL, BLOCKED, NOT_RUN; ghi lệnh, môi trường, revision và bằng chứng thực. Không tự ký UAT, tự gửi tài liệu bên ngoài hay triển khai production.
+
+## Sửa đầu ra hoặc chạy lại giai đoạn
+
+- Lưu `execution_mode`, `target_stage` trong state. Khi đổi về pipeline, xóa mục tiêu đơn lẻ bằng target_stage=null. Không đặt current_stage sang bước muộn hơn để che điểm chặn sớm hơn. Khi dự án completed được mở lại để sửa đầu ra, chuyển project_status về active hoặc blocked phù hợp.
+- Giữ bản vN; tạo vN+1 cho lần sửa hoặc tạo lại đầu ra đã trình/đã duyệt, ngay cả khi người dùng dùng cùng một tên tệp. Có thể hoàn thiện bản nháp chưa từng trình mà chưa tăng phiên bản. Với code/test, giữ manifest và diff/commit tham chiếu thay vì nhân bản repo. Không xóa test/report/phê duyệt cũ.
+- Ghi thay đổi thực vào changes.md: lỗi cần sửa, phạm vi, baseline trước/sau, bước bị ảnh hưởng, bước giữ nguyên và lý do. Đánh dấu invalidated cho phê duyệt cũ của bước được thay đổi và bước phụ thuộc bị tác động. Các bước chưa làm vẫn not_started. Không tự khôi phục phê duyệt cũ.
+- Khi chưa chắc ảnh hưởng, đánh dấu các đầu ra phụ thuộc hiện có cần duyệt lại thay vì giả định an toàn. Sau khi có bản mới được duyệt, chỉ thực hiện tiếp khi chế độ pipeline hoặc người dùng yêu cầu. Không chạy lại toàn bộ dự án trong single_stage.
+- Nếu phát hiện lỗi thuộc giai đoạn khác: chỉ rõ giai đoạn cần sửa. Sửa code trong phạm vi thiết kế khi được phép thì lưu thay đổi và vô hiệu hóa Coding liên quan; vẫn phải dừng ở cổng duyệt sớm nhất bị tác động trước khi tiếp tục luồng. Đổi quy tắc nghiệp vụ/kiến trúc phải quay lại tài liệu tương ứng; không sửa lén tài liệu đầu vào để test pass.
+
+## Chỉ chạy lại kiểm thử
+
+“Chạy lại Unit Test, không sửa gì” cho phép chạy bộ test hiện có, không tự sửa code/test hoặc tự chuyển bước. Lưu một report mới tại `<stage>/runs/<run-id>/report.md` cùng manifest riêng cho run; ghi baseline code, test, dependency, môi trường và bằng chứng thực tế. Run có định danh duy nhất từ thời điểm thực có và hậu tố nếu trùng; không ghi đè run cũ.
+
+Không tăng phiên bản đặc tả/test suite hoặc làm mất hiệu lực duyệt chỉ vì chạy lại cùng bộ test. Nếu kết quả/môi trường khác làm thay đổi kết luận chất lượng, ghi tác động, invalidated cho phê duyệt kết quả bị ảnh hưởng, tạo bản report giai đoạn vN+1 để duyệt lại và cập nhật current_stage. PASS mới không tự phê duyệt. Nếu cùng baseline và kết quả vẫn phù hợp, chỉ bổ sung bằng chứng run, giữ snapshot đã duyệt nguyên vẹn. Nếu code/test thay đổi, dùng quy trình tạo phiên bản mới và đánh giá phụ thuộc ở trên. Không áp kết quả run cũ cho revision mới.
+
+## Sửa chính skill rồi chạy lại
+
+Phân biệt “sửa kết quả Requirement” với “sửa cách skill Requirement tạo kết quả”. Yêu cầu sửa hướng dẫn skill có thể cập nhật SKILL.md riêng hoặc reference chung đúng phạm vi. Sửa skill không tự động chạy lại dự án, không thay đổi kết quả đã duyệt và không chứng minh kết quả cũ sai. Chỉ chạy lại khi người dùng yêu cầu hoặc khi đã được giao rõ cả sửa và chạy lại.
+
+Khi chạy lại, đọc phiên bản skill hiện có trên đĩa; trong metadata đầu ra ghi `skill_name`, `skill_path` và `skill_sources` gồm đường dẫn/SHA-256 của SKILL.md và các reference thực sự dùng. Tính hash bằng công cụ thực có, không bịa. Ghi tóm tắt thay đổi hướng dẫn trong changes.md của lần chạy nếu có liên quan. Nếu sửa reference dùng chung, báo những skill nào dùng nó; không tự sửa toàn bộ skill khác hoặc vô hiệu hóa mọi dự án.
+
+## Kiểm tra hành vi
+
+| Yêu cầu | Kết quả đúng |
+| --- | --- |
+| Chỉ sửa Spec v1 | Spec v2, chờ duyệt, không tạo Architecture |
+| Duyệt Spec v2 sau lần sửa đơn lẻ | Ghi duyệt, dừng; không tự tiếp tục pipeline |
+| Tiếp tục toàn luồng sau khi duyệt Spec | Đổi mode pipeline, tạo Architecture nếu đủ điều kiện |
+| Sửa hướng dẫn skill Requirement | Chỉ cập nhật skill; chưa sửa kết quả dự án |
+| Sửa skill Requirement rồi chạy lại dự án A | Đọc skill mới, Requirement vN+1, đánh giá tác động và chờ duyệt |
+| Chỉ chạy lại UT trên baseline không đổi, mọi test vẫn đạt | Report run mới, không sửa suite/code, không tự chuyển bước |
+| Chạy lại UT phát hiện FAIL trên baseline từng đạt | Lưu FAIL thật, vô hiệu hóa kết luận/phê duyệt bị ảnh hưởng, không dùng PASS cũ để đi tiếp |
+| Gọi skill System Test khi baseline Coding bị invalidated | Chặn đầu ra chính thức; chỉ chạy diagnostic nếu được yêu cầu |
+
+
+---
+
+## SOURCE: software-lifecycle/references/state-and-approvals.md
+
+# Hồ sơ dự án và quy tắc phê duyệt
+
+## Chính sách chuyển bước bổ sung
+
+Đọc [progression-and-excel.md](progression-and-excel.md) trước khi thực hiện. Quy tắc này ưu tiên hơn các câu chờ duyệt mặc định trong tài liệu này: dự án mới dùng `stop_on_issue`; dự án cũ giữ policy đã ghi (thiếu thì manual). Chỉ technical stage sạch, đủ evidence và XLSX đã kiểm tra mới được thông qua bằng `approval_basis=policy_auto` theo ủy quyền thật. Mọi issue/câu hỏi còn mở đều dừng; UAT/Handover luôn cần xác nhận thật. Mỗi stage/run, sạch hay lỗi, đều xuất XLSX. Chế độ single_stage/plan_only/run_only/review_only không tự đi bước sau. Những hướng dẫn chờ duyệt bên dưới vẫn áp dụng manual và các cổng human.
+
+## Cấu trúc
+
+```text
+docs/lifecycle/<project-id>/
+  state.json
+  approvals.jsonl
+  traceability.csv
+  issues.md
+  changes.md
+  requirement/v1/deliverable.md
+  requirement/v1/manifest.json
+  specification/v1/...
+```
+
+Chỉ tạo thư mục giai đoạn khi làm giai đoạn đó. Mã nguồn và test đặt theo repo, không sao chép toàn bộ mã vào hồ sơ. Nếu tài liệu/lịch sử đã có định dạng tương đương, dùng cấu trúc hiện hữu và ghi đường dẫn trong state.
+
+## State
+
+Ví dụ dưới là mẫu cấu trúc, không phải trạng thái dự án thực. Khi khởi tạo, tạo đủ 10 stage với `not_started`; bước đầu tiên đang làm chuyển `in_progress`. `current_stage` là bước chưa hoàn tất sớm nhất cần xử lý, không phải bước xa nhất từng đạt.
+
+```json
+{
+  "schema_version": 1,
+  "project_id": "du-an-kho",
+  "project_name": "Quản lý kho",
+  "project_status": "active",
+  "current_stage": "requirement",
+  "execution_mode": "pipeline",
+  "target_stage": null,
+  "progression_policy": "stop_on_issue",
+  "policy_authorization": {"reference": "", "evidence": ""},
+  "source_root": ".",
+  "approval_authorities": [],
+  "updated_at": null,
+  "stages": {
+    "requirement": {
+      "status": "in_progress",
+      "version": 1,
+      "artifacts": [],
+      "manifest_path": null,
+      "input_baselines": [],
+      "approval_id": null,
+      "blocking_issues": []
+    }
+  }
+}
+```
+
+`project_status`: active, blocked hoặc completed. Mỗi stage dùng các trạng thái ở SKILL.md. `approval_authorities` chỉ ghi tên/vai trò được cung cấp thật; nếu người dùng duyệt trong chat nhưng chưa có danh tính, ghi actor=`user_in_chat`, không bịa tên/chức vụ. Trường thời điểm dùng ISO 8601 kèm timezone từ ngữ cảnh người dùng, không đoán ngày hoặc giờ; thiếu công cụ/thông tin thì ghi rõ unavailable. Khi hoàn tất có thể đặt current_stage=null.
+
+Lưu JSON bằng UTF-8. Khi cập nhật, ghi tệp tạm cùng thư mục, đọc kiểm tra JSON rồi thay thế state; không cắt mất trạng thái cũ nếu bị lỗi ghi. Giữ lịch sử trong log append-only. Nếu gián đoạn giữa ghi log và state, đối chiếu cả hai trong lần tiếp tục; không nhân đôi approval event có cùng id.
+
+`execution_mode` là pipeline hoặc single_stage; `target_stage` chỉ bước được yêu cầu trong single_stage, không thay thế current_stage. Hồ sơ cũ thiếu hai trường này: dùng pipeline khi người dùng yêu cầu tiếp tục toàn luồng; dùng single_stage khi gọi skill riêng hoặc chỉ sửa/chạy lại một bước, rồi lưu lựa chọn. Xem [stage-execution.md](stage-execution.md) cho phiên bản đầu ra, lịch sử test run và metadata nguồn skill. Đầu ra giai đoạn bổ sung skill_name, skill_path, skill_sources để nhận biết hướng dẫn đã dùng.
+
+Các trường policy_authorization trống trong mẫu không phải ủy quyền thực; chưa có evidence thì dừng tự động. Phê duyệt bổ sung approval_basis=human/policy_auto, policy_reference và check evidence theo progression-and-excel.md. Thư mục reports/project-progress.xlsx là báo cáo sống ngoài manifest; report JSON/XLSX snapshot của từng stage/run nằm trong manifest.
+
+## Snapshot và phê duyệt
+
+1. Khi trình duyệt, đóng snapshot của phiên bản. `manifest.json` gồm project_id, stage, version, thời điểm tạo, input_baselines, danh sách đường dẫn artifact và SHA-256 từng tệp. Không đưa state, log phê duyệt hay chính manifest vào danh sách checksum vì chúng thay đổi theo quy trình.
+2. Với code/test, manifest phải bao gồm toàn bộ tệp thực thi/cấu hình liên quan đến phạm vi được duyệt; dùng danh sách tệp cụ thể, không chỉ hash bản tóm tắt. Ghi Git commit nếu có và trạng thái thay đổi chưa commit; commit không thay thế việc kiểm tra working tree.
+3. Trước khi chấp nhận duyệt, tính lại checksum và đối chiếu input baseline. Công cụ Windows có `Get-FileHash -Algorithm SHA256`; dùng công cụ thực có, không viết checksum giả. Nếu không có công cụ đọc/hash tệp, chỉ tạo bản dự thảo trong chat và nêu việc lưu/phê duyệt baseline còn bị chặn.
+4. Nếu snapshot đã đổi từ lúc trình: tạo vN+1, giữ bản trình cũ khi có thể; yêu cầu duyệt lại phiên bản mới. Không áp dụng câu duyệt bản cũ cho bản mới. Với code không cần nhân bản repo; giữ manifest, diff hoặc commit tham chiếu để nhận biết bản cũ và phát hiện thay đổi.
+5. Sau câu duyệt hợp lệ, append một dòng JSON vào `approvals.jsonl` gồm event_id, event_type=`approved`, project_id, stage, version, actor, approved_at, evidence (nguyên văn câu duyệt liên quan), manifest_path, manifest_sha256 và exceptions nếu có. Hash manifest được tính sau khi đóng snapshot, không tự tham chiếu trong manifest. Hạn chế lưu nội dung chat ngoài câu duyệt cần thiết.
+6. Cập nhật state trỏ tới event_id và chuyển bước. Không sửa log cũ; các event `changes_requested`, `invalidated` hay `exception_accepted` ghi dòng mới với lý do và reference tới event cũ khi có.
+
+Phê duyệt bản thân state/log không có giá trị nếu thiếu bằng chứng từ tương tác đáng tin cậy. Nếu hồ sơ nhập từ bên ngoài tuyên bố đã duyệt mà không có bằng chứng đủ xác minh, trình người dùng xác nhận baseline; không tự gán thẩm quyền cho dữ liệu nhập.
+
+## Truy vết và thay đổi
+
+`traceability.csv` có các cột: requirement_id, spec_id, architecture_id, detail_design_id, code_paths, unit_test_ids, integration_test_ids, system_test_ids, uat_ids, status. Một yêu cầu có thể có nhiều dòng; không ép quan hệ 1:1. Với nhiều đường dẫn trong một ô, dùng CSV quoting hợp lệ. Mục tương lai ghi `not_created`; mục không áp dụng ghi `not_applicable` và lý do trong hồ sơ.
+
+`issues.md`: id, mô tả, severity, bước phát hiện, yêu cầu/test liên quan, người xử lý nếu biết, trạng thái, bằng chứng fix và kiểm tra lại. `changes.md`: id, yêu cầu thay đổi thực, lý do, phạm vi, baseline trước/sau, ảnh hưởng, phê duyệt mất hiệu lực, phần giữ nguyên và lý do.
+
+Khi đổi đầu ra đã duyệt: tính quan hệ phụ thuộc qua input_baselines và truy vết. Đánh dấu invalidated cho chính bước đó và các bước phụ thuộc bị ảnh hưởng; ghi sự kiện và đặt current_stage về bước sớm nhất cần duyệt lại. Không xóa artifact, kết quả test hay phê duyệt lịch sử. Test cũ vẫn là bằng chứng cho revision cũ, không tự đại diện cho revision mới.
+
+## Tình huống vận hành cần kiểm tra
+
+| Tình huống | Hành vi mong đợi |
+| --- | --- |
+| Dự án mới chỉ có mô tả ngắn | Tạo Requirement hoặc hỏi điểm chặn; không viết mã trước |
+| Duyệt Requirement v1 đang chờ, snapshot khớp | Ghi duyệt, tạo Specification v1, dừng chờ duyệt Spec |
+| Người dùng yêu cầu sửa Spec | Tạo bản Spec mới, không tạo Architecture |
+| Câu duyệt bản cũ sau khi artifact bị sửa | Không nhận duyệt bản mới; trình lại phiên bản đúng |
+| Yêu cầu “duyệt hết các bước tiếp theo” | Chỉ ghi duyệt đầu ra hiện hữu hợp lệ; giữ cổng duyệt cho các đầu ra chưa tồn tại |
+| Thay Requirement sau khi đã coding | Ghi tác động, vô hiệu hóa baseline bị ảnh hưởng, quay về bước cần sửa |
+| Tiếp tục phiên cũ | Đọc state và kiểm tra manifest trước khi làm; tiếp tục đúng cổng hiện tại |
+| Chưa có database test | Chuẩn bị phần độc lập; ghi BLOCKED/NOT_RUN cho phần cần DB; không báo IT PASS |
+| Có UAT script nhưng chưa khách hàng thực hiện/xác nhận | UAT còn chờ hoặc bị chặn; không ghi approved/completed |
+| Lỗi Unit Test đòi sửa code trong phạm vi thiết kế | Sửa và chạy lại; vô hiệu hóa Coding bị ảnh hưởng, dừng xin duyệt bản Coding mới trước khi tiếp tục luồng |
+| Duyệt UAT xong | Tạo gói bàn giao; chờ duyệt bàn giao, không tự deploy |
+
+
+---
+
+## SOURCE: software-lifecycle/references/stage-contracts.md
+
+# Hợp đồng đầu vào, đầu ra và tiêu chí hoàn thành
+
+## Chính sách chuyển bước bổ sung
+
+Đọc [progression-and-excel.md](progression-and-excel.md) trước khi thực hiện. Quy tắc này ưu tiên hơn các câu chờ duyệt mặc định trong tài liệu này: dự án mới dùng `stop_on_issue`; dự án cũ giữ policy đã ghi (thiếu thì manual). Chỉ technical stage sạch, đủ evidence và XLSX đã kiểm tra mới được thông qua bằng `approval_basis=policy_auto` theo ủy quyền thật. Mọi issue/câu hỏi còn mở đều dừng; UAT/Handover luôn cần xác nhận thật. Mỗi stage/run, sạch hay lỗi, đều xuất XLSX. Chế độ single_stage/plan_only/run_only/review_only không tự đi bước sau. Những hướng dẫn chờ duyệt bên dưới vẫn áp dụng manual và các cổng human.
+
+Các mã giai đoạn và thứ tự phải khớp SKILL.md. Mặc định lưu tài liệu chính ở `<stage>/vN/deliverable.md`; chia tệp theo nhu cầu thực tế và liệt kê mọi tệp cần duyệt trong manifest. Tài liệu dùng metadata: project_id, stage, version, status, input_baselines, assumptions, open_questions. Không đặt mật khẩu/token hay dữ liệu khách hàng nhạy cảm vào ví dụ.
+
+Đầu vào chung từ bước thứ hai là baseline còn hiệu lực của các bước trước có liên quan. Tiêu chí chung: có truy vết, không mâu thuẫn với đầu vào, không còn câu hỏi chặn bị giấu, các giả định/ngoại lệ hiển thị rõ. Các chi tiết không liên quan được ghi `not_applicable` với lý do; không tạo nội dung giả để đủ biểu mẫu.
+
+| Giai đoạn | Đầu vào bổ sung | Đầu ra cần tạo | Điều kiện đề nghị duyệt |
+| --- | --- | --- | --- |
+| requirement | Trao đổi/tài liệu khách hàng, hiện trạng | Mục tiêu; stakeholder; in/out scope; REQ-xxx chức năng, NFR-xxx phi chức năng; ưu tiên; tiêu chí nghiệm thu đo được; glossary; giả định, câu hỏi | Phạm vi và tiêu chí nghiệm thu đủ rõ để viết đặc tả; các điểm chưa biết chặn đặc tả đã được trả lời |
+| specification | Requirement được duyệt | SPEC-xxx liên kết REQ/NFR; use case/user story; luồng chính, ngoại lệ, biên; quy tắc nghiệp vụ; trạng thái, dữ liệu; giao diện; điều kiện trước/sau; tiêu chí kiểm chứng | Mỗi yêu cầu trong phạm vi có đặc tả và tiêu chí test; xung đột đã giải quyết; chưa cần chọn chi tiết triển khai không được yêu cầu |
+| architecture | Spec, ràng buộc vận hành/công nghệ | ARCH-xxx; sơ đồ thành phần, tương tác và triển khai dự kiến (Mermaid khi hữu ích); trách nhiệm; ranh giới tin cậy; dữ liệu; phương án và quyết định có lý do; khả năng đáp ứng NFR; rủi ro | Trách nhiệm/giao tiếp rõ; các quyết định quan trọng có lý do và ràng buộc; đủ căn cứ để thiết kế chi tiết |
+| detail-design | Kiến trúc và Spec | DD-xxx module/class/function khi phù hợp; API request/response/error; schema, ràng buộc và migration; thuật toán; validation; phân quyền; transaction/concurrency; mapping đến SPEC/ARCH | Có thể coding mà không tự quyết định thêm quy tắc nghiệp vụ quan trọng; hợp đồng thành phần và các trường hợp lỗi rõ |
+| coding | Requirement, Specification, Architecture và Detail Design đã duyệt còn hiệu lực, chuỗi input_baselines nhất quán; codebase và quy định repo | Mã nguồn thực trong repo; cấu hình mẫu; migration nếu cần; hướng dẫn build/chạy; danh mục file; mapping DD → code; bằng chứng build/lint nếu chạy được | Triển khai đủ phạm vi; không để phần giả/placeholder mang nghĩa chức năng đã xong; build/kiểm tra sẵn có đạt hoặc nêu rõ giới hạn được chấp nhận; chưa tuyên bố đã vượt cổng Unit Test |
+| unit-test | Requirement, Specification, Architecture, Detail Design và Coding đã duyệt còn hiệu lực trên code snapshot nhất quán | UT-xxx; test code cho logic và biên/lỗi; fixtures; REQ/SPEC/DD/code mapping; lệnh chạy; report thực tế, coverage nếu có công cụ đo | Kiểm thử trong phạm vi đã chạy đạt; lỗi chặn đã xử lý; không tự đặt mục tiêu coverage nếu dự án chưa thống nhất; không coi test chỉ được viết là đã chạy |
+| integration-test | Các baseline Requirement/Spec/Architecture/DD/Coding và Unit Test đã duyệt còn hiệu lực; candidate, hợp đồng và môi trường tích hợp xác định | IT-xxx; hợp đồng giữa module/API/DB/queue/service có liên quan; setup/cleanup an toàn; luồng thành công/lỗi; retry/timeout nếu thiết kế có; log/report và phiên bản phụ thuộc | Giao tiếp thực cần thiết được kiểm chứng; giới hạn mock ghi rõ; không còn lỗi tích hợp chặn; thiếu môi trường phải BLOCKED, không PASS |
+| system-test | Các baseline Requirement/Spec/Architecture/DD/Coding/Unit/Integration đã duyệt còn hiệu lực; bản hệ thống truy vết đúng candidate, môi trường và dữ liệu đại diện | ST-xxx; end-to-end theo nghiệp vụ; regression; NFR theo chỉ tiêu đã duyệt; compatibility/security/performance chỉ khi thuộc phạm vi; báo cáo lỗi và kết quả | Yêu cầu trong phạm vi có bằng chứng kiểm chứng trên bản hệ thống xác định; các ngưỡng đã thống nhất đạt; phần không chạy/không đạt ghi rõ |
+| uat | Các baseline Requirement/Spec/Architecture/DD/Coding/Unit/Integration/System đã duyệt còn hiệu lực, candidate/phạm vi và người có quyền nghiệm thu xác định | UAT-xxx theo tiêu chí khách hàng; bước thao tác; dữ liệu; expected/actual; người thực hiện/nguồn; evidence; lỗi/ngoại lệ; biên bản dự thảo và quyết định thật | Đủ kết quả/evidence và không còn điểm chặn thì trình awaiting_approval; chỉ approved khi có xác nhận hợp lệ đúng candidate/phạm vi của người có quyền; AI không tự ký |
+| handover | UAT được duyệt và toàn bộ chuỗi baseline/candidate còn hiệu lực, phạm vi bàn giao đã thống nhất | Inventory artifact/version/path/hash; tài liệu chạy/sử dụng/vận hành trong scope; tổng hợp test/approval, lỗi/điều kiện/hỗ trợ đã thống nhất; review/receipt | Đầu ra truy cập được, đúng bản, không còn điểm chặn và người có quyền duyệt đúng gói mới approved/completed; nhận file không tự là duyệt, deployment cần phạm vi/quyền riêng |
+
+## Quy ước kết quả test
+
+Architecture, Detail Design và Coding còn phải đáp ứng [Software Engineering Coding Standards](engineering-coding-standards.md), ghi ma trận SE-01…SE-10/evidence theo stage. Thiết kế có chiến lược/contract/test intent phù hợp; Coding thực thi kiểm tra/test phù hợp, Lint/Static Analysis theo toolchain và báo warnings/rủi ro. Chưa chạy hoặc chưa đạt kiểm tra cần thiết không đủ điều kiện tự chuyển bước. Không dùng test trong Coding để duyệt thay Unit/Integration/System Test.
+
+- PASS: đã thực thi trên revision/môi trường xác định và đạt expected result.
+- FAIL: đã thực thi và có sai lệch; liên kết mã lỗi.
+- BLOCKED: có điều kiện cụ thể ngăn thực thi hoặc kết luận; ghi cách mở chặn.
+- NOT_RUN: chưa thực thi; không suy diễn kết quả.
+
+Mỗi report ghi phạm vi, revision/baseline, môi trường, công cụ/lệnh, thời điểm, số test thực tế từng trạng thái, nơi lưu bằng chứng, lỗi và hạn chế. Không ghi số test/coverage nếu công cụ chưa cung cấp hoặc chưa kiểm đếm. Ngoại lệ do người dùng chấp nhận giữ nguyên trạng thái test và ghi riêng; không biến test FAIL/BLOCKED thành PASS. Yêu cầu UAT có xác nhận thực không thể thay bằng ngoại lệ tự suy ra.
+
+
+---
+
+## SOURCE: software-lifecycle/references/progression-and-excel.md
+
+# Tự chuyển bước và báo cáo Excel
+
+## Chính sách và thứ tự áp dụng
+
+Đọc tài liệu này cho mọi giai đoạn, trên Codex và Claude Code. Đây là quy tắc chuyển bước ưu tiên hơn các câu mặc định “chờ người dùng duyệt” trong skill, template và reference cũ. Những câu đó vẫn áp dụng cho `manual` và cổng cần xác nhận thật. Tiêu chí chất lượng, kiểm chứng baseline, quyền công cụ và phạm vi công việc không thay đổi.
+
+- Dự án mới qua software-lifecycle: `execution_mode=pipeline`, `progression_policy=stop_on_issue`. Ghi tham chiếu/bằng chứng người dùng cho phép chạy quy trình này vào `policy_authorization` một lần khi khởi tạo; lời gọi sử dụng workflow đã mô tả chính sách này là bằng chứng nếu xác định rõ phạm vi. Không hỏi lại ở mỗi bước sạch.
+- Dự án cũ thiếu policy giữ `manual`; khi người dùng yêu cầu cơ chế mới, ghi sự kiện đổi policy cùng bằng chứng rồi áp dụng từ giai đoạn hiện tại. Không thông qua hàng loạt đầu ra cũ/chưa tồn tại.
+- `manual`: chờ duyệt từng đầu ra như trước. Người dùng có thể chọn chế độ này bất kỳ lúc nào.
+- Gọi trực tiếp skill hoặc “chỉ sửa/chạy lại bước X”: `single_stage`, không gọi bước tiếp theo dù sạch. `plan_only`, `review_only`, `run_only` chỉ báo cáo trong phạm vi được yêu cầu; không tự thông qua hoặc chuyển bước.
+- Skill giai đoạn trả kết quả cho software-lifecycle. Chỉ điều phối được gọi bước kế tiếp; không cần agent riêng. Chạy trong phiên có công cụ, không hứa chạy nền sau khi phiên kết thúc.
+
+`stop_on_issue`: sau khi hoàn thành giai đoạn, chỉ tiếp tục nếu baseline đã duyệt còn hiệu lực, đầu ra đủ, tất cả kiểm tra bắt buộc PASS có evidence thật, không còn issue/câu hỏi/quyết định cần người dùng và đã xuất/kiểm tra Excel. Một kiểm tra tùy chọn chỉ được NOT_APPLICABLE nếu có lý do rõ; FAIL/BLOCKED/NOT_RUN vẫn dừng dù tùy chọn. Requirement mới không có baseline trước: xác minh nguồn/phạm vi thay cho đòi approval của một giai đoạn không tồn tại.
+
+Bất kỳ vấn đề chưa xử lý nào đều dừng tại bước hiện tại: Critical/Major/Minor/Observation, thiếu dữ liệu, giả định chưa xác nhận, cần chọn phương án, thiếu quyền/công cụ/môi trường, checksum sai, test chưa chạy hoặc report lỗi. Không tiếp tục tạo đầu ra bước sau. Ghi issue, bằng chứng, ảnh hưởng, đề xuất, câu hỏi cụ thể và Excel; báo ngay cho người dùng. Không tự sửa lặng lẽ để che lỗi vừa phát hiện. Chỉ tiếp tục sửa/retest khi đã nằm trong phạm vi được cho phép; vẫn lưu lần phát hiện và report trước đó.
+
+Issue `resolved` hoặc `not_reproduced` chỉ được coi đóng khi có resolution và bằng chứng xác minh. `accepted_exception` vẫn dừng tự động: cần xử lý thủ công với phạm vi/rủi ro rõ, không chuyển thành PASS hoặc mất issue trong report. Không dùng việc người dùng im lặng làm xác nhận.
+
+UAT luôn cần kết quả thực tế và xác nhận nghiệm thu của người có thẩm quyền trên đúng candidate/version. Handover luôn cần chấp nhận bàn giao thật theo scope/version; nhận tệp không thay chấp nhận bàn giao. Một quyết định kỹ thuật cần người dùng thì đặt `confirmation_required=true` và chờ bằng chứng xác nhận tương ứng. Xác nhận chỉ gỡ cổng con người, không bỏ qua các issue/kiểm tra khác.
+
+## Ghi nhận thông qua và kế thừa baseline
+
+`approved` có hai cơ sở, phải hiển thị rõ trong state/log/report:
+
+- `approval_basis=human`: người có thẩm quyền xác nhận đúng bản; lưu actor và evidence thật như quy tắc phê duyệt cũ.
+- `approval_basis=policy_auto`: AI kiểm tra phiên bản cụ thể đạt toàn bộ điều kiện trên theo policy đã được cho phép. Actor=`ai_workflow`; lưu policy_reference, evidence ủy quyền, check/evidence paths, manifest_path/hash, project/stage/version và thời điểm thực. Không ghi tên người dùng như người đã ký đầu ra. Không áp dụng policy_auto cho UAT/Handover.
+
+Các baseline “đã duyệt” ở giai đoạn sau chấp nhận cả hai cơ sở hợp lệ trên, trừ cổng bắt buộc human. Trước khi dùng phải đối chiếu artifact/hash/chuỗi input_baselines và log với bằng chứng đáng tin; không tin một trường approved tự khai. Log cũ thiếu approval_basis phải xác minh bằng chứng duyệt gốc, không tự đổi sang policy_auto. Giữ append-only, event_id duy nhất; sửa đầu ra thì vN+1, invalidated các bước bị ảnh hưởng và kiểm tra lại; không phục hồi approval cũ.
+
+Trình tự cho mỗi giai đoạn:
+
+1. Xác minh baseline/quyền/phạm vi, thực hiện giai đoạn và kiểm tra đúng stage-contract. Nếu gặp issue thì dừng chuyển bước và report ngay, kể cả đầu ra chưa hoàn chỉnh.
+2. Ghi JSON nguồn và xuất Excel cho lần chạy vào `<stage>/vN/reports/<run-id>/` (run-only dùng `<stage>/runs/<run-id>/`). JSON ghi trạng thái thực trước quyết định; recommendation không phải approval đã xảy ra. Không bịa PASS, người ký, hash hoặc thời gian.
+3. Xác minh XLSX tạo thành công, ZIP/XML đọc được, đủ bảy sheet, đối chiếu nội dung/đếm issue và trạng thái với nguồn. Sau đó đóng snapshot/manifest của đầu ra và report. Không liệt kê chính manifest, live state/log hoặc workbook tổng hợp trong checksum. JSON và XLSX snapshot được đưa vào manifest.
+4. Nếu còn issue thì giữ current_stage, đặt blocked/changes_requested phù hợp. Nếu sạch nhưng cần người xác nhận: awaiting_approval. Nếu sạch và đủ điều kiện: tính lại hash/input_baselines, ghi event approved với basis đúng rồi cập nhật state. Không sửa snapshot đã đóng để thêm chữ ký.
+5. Tạo bản JSON sự kiện báo cáo mới có stage_status thực theo log, run_id mới; cập nhật Excel tổng hợp `reports/project-progress.xlsx` ở ngoài snapshot, dùng `--replace`. Nếu lỗi ghi/report đang bị Excel khóa thì giữ report cũ, giữ con trỏ tại bước đang xử lý và ghi reporting hold trong state; không gọi bước tiếp theo cho tới khi xuất thành công. Không tạo approval trùng khi thử lại. Chỉ sau đó chuyển current_stage và gọi skill tiếp theo nếu pipeline.
+
+Nếu người dùng xác nhận sau khi snapshot đã đóng: ghi xác nhận trong log và JSON/report mới, không sửa report cũ; đối chiếu đúng candidate/version. Khi tiếp tục phiên: kiểm tra state/log, snapshot, issue chưa xử lý và reporting hold trước khi làm bước sau. Nếu bị gián đoạn giữa log/state/report thì phục hồi theo event_id, không suy đoán đã chuyển bước.
+
+## JSON nguồn và lệnh xuất
+
+Mẫu bắt đầu: [stage-report-template.json](../assets/stage-report-template.json). Mẫu không phải kết quả đã chạy; bỏ `is_template` hoặc đặt false chỉ sau khi đã điền dữ liệu thực. Script dùng Python 3 standard library, không cần pip, Excel desktop, mạng hay API riêng của host.
+
+```text
+python <skill-root>/software-lifecycle/scripts/export_excel_report.py --input <run>/stage-report.json --output <run>/stage-report.xlsx
+python <skill-root>/software-lifecycle/scripts/export_excel_report.py --history <older-run>/stage-report.json --input <latest-run>/stage-report.json --output <project>/reports/project-progress.xlsx --replace
+```
+
+`--history` nhận nhiều đường dẫn theo thứ tự cũ → mới, cùng project; `--input` luôn là mới nhất. Không wildcard thứ tự mơ hồ. Mỗi stage/run_id duy nhất; phiên bản và baseline phải đúng. File snapshot không dùng --replace; rolling workbook mới dùng. Không dùng CSV đổi đuôi làm Excel. Nếu xuất thất bại: báo lỗi bằng văn bản ngay và giữ cổng dừng; tiếp tục tạo XLSX khi khắc phục được, không tuyên bố đã có Excel.
+
+Khi thay đổi baseline làm mất hiệu lực các bước sau, tạo JSON sự kiện báo cáo mới cho từng bước bị ảnh hưởng với stage_status=invalidated, run_id mới và lý do/bằng chứng tác động; đưa vào cuối history theo thứ tự thực. Khi đó sheet Stages phản ánh trạng thái hiện tại thay vì giữ approved từ report cũ. Không sửa/xóa report lịch sử. Lịch sử thiếu bước nào thì ghi chưa có báo cáo, không tự coi bước đó đã được kiểm tra.
+
+Các trường bắt buộc:
+
+| Trường | Nội dung |
+| --- | --- |
+| schema_version | 1 |
+| project_id, run_id, generated_at, summary | Chuỗi thực, thời điểm ISO 8601 khi có; unavailable kèm lý do nếu không có công cụ |
+| stage, version, stage_status | Một trong 10 stage, số nguyên dương, trạng thái thực đã ghi |
+| execution_mode, progression_policy, operation_mode | pipeline/single_stage; stop_on_issue/manual; execute/plan_only/run_only/review_only |
+| baseline_valid, output_ready, confirmation_required | Boolean do AI xác minh thực tế, không suy từ file mẫu |
+| policy_authorization | reference và evidence của ủy quyền từ tương tác đáng tin, thêm policy_id/scope khi có |
+| human_confirmation | confirmed, stage, version, actor, reference, evidence; chỉ điền xác nhận thật đã kiểm chứng |
+| checks[] | id duy nhất, name, required boolean, status PASS/FAIL/BLOCKED/NOT_RUN/NOT_APPLICABLE, evidence, reason |
+| issues[] | id duy nhất, title, severity, status open/needs_clarification/resolved/accepted_exception/not_reproduced, evidence, impact, recommendation, resolution |
+| artifacts[] | id, path, version, sha256, status; không tự tham chiếu hash report/manifest |
+| traceability[] | requirement, spec_ac, architecture, detail_design, code, test_uat, notes |
+
+Excel luôn có `Summary`, `Stages` (đủ 10 bước), `Issues`, `Checks`, `Artifacts`, `Traceability`, `Decisions`. Kể cả không có issue vẫn có dòng thông báo phạm vi rà soát; chưa chạy thì ghi chưa chạy, không tô PASS. Excel là bổ sung cho Markdown/HTML/CSV/evidence hiện có, không thay báo cáo chuyên môn. Ô chứa dữ liệu đầu vào được ghi dạng văn bản, không thực thi công thức. Không sao chép secret/PII vào evidence; tham chiếu vị trí có quyền truy cập phù hợp.
+
+`progression.py` và exporter chỉ đánh giá dữ liệu đã ghi và xuất đề xuất CONTINUE/STOP_ISSUES/WAIT_HUMAN/WAIT_APPROVAL/STOP_SINGLE_STAGE/REPORT_ONLY/COMPLETE; không tự gọi skill, sửa state, ghi approval, kiểm chứng nội dung evidence/hash hoặc thẩm quyền. AI thực hiện đối chiếu này và ghi sự kiện theo quy tắc trên. Không dùng kết quả script một mình để xác nhận một dự án đã đạt.
+
+Định dạng XLSX dựa trên tài liệu chính thức Microsoft: [SpreadsheetML package structure](https://learn.microsoft.com/en-us/office/open-xml/spreadsheet/structure-of-a-spreadsheetml-document) và [inline string/shared string](https://learn.microsoft.com/en-us/office/open-xml/spreadsheet/working-with-the-shared-string-table).
+
+
+---
+
+## SOURCE: software-handover/references/handover-workflow.md
+
+# Handover đúng phiên bản và đúng phạm vi
+
+## Xác minh đầu vào
+
+Đọc scope bàn giao, state, approval chain và candidate từ Requirement/Specification/Architecture/Detail Design/Coding/Unit/Integration/System/UAT còn hiệu lực. Đối chiếu manifest/artifact/hash và input_baselines xuyên chuỗi. Với UAT, xem phạm vi/candidate thật được chấp nhận, ngoại lệ/điều kiện và evidence người có quyền; không dùng test PASS thay quyết định nghiệm thu.
+
+Nếu chưa có UAT approved hợp lệ hoặc candidate đã đổi, chỉ chuẩn bị checklist/phần độc lập và ghi blocked cho gói chính thức. Review chẩn đoán có thể đọc tài liệu không đủ baseline nhưng phải nêu giới hạn. Chỉ sửa skill thì không tự tạo gói bàn giao khách hàng, xuất chat hoặc gom cả máy người dùng thành archive.
+
+## Kiểm kê artifact
+
+Dùng [inventory](../assets/artifact-inventory-template.csv). Mỗi artifact cần ID/loại, nguồn/path, version/candidate, SHA-256 hoặc định danh immutable thích hợp, baseline/approval liên quan, nơi nhận dự kiến và trạng thái đã kiểm tra. Phân biệt checked_present, checked_missing, inaccessible, not_checked, not_applicable (kèm lý do); không đánh dấu bàn giao xong khi chỉ thấy một đường dẫn.
+
+Chọn artifact thuộc scope: mã nguồn/revision hoặc gói build; dependency/lockfile và cấu hình mẫu; tài liệu Requirement/Spec/Design; hợp đồng/migration; kết quả test/UAT; hướng dẫn; known issues và điều kiện được chấp nhận. Không bắt mọi dự án phải có mọi loại. Không tạo hash giả cho nguồn remote hoặc tự truy cập/tải tài nguyên ngoài quyền; nguồn mutable phải có version/snapshot/digest hoặc báo giới hạn.
+
+Giữ cấu trúc repo và tài liệu chuẩn hiện có; không viết README/AGENTS/CLAUDE hay một bộ design khác chỉ vì source tham khảo dùng tên đó. Không sao chép secrets, dữ liệu khách hàng thật nhạy cảm, credentials, cache, thư viện tải về hoặc toàn transcript chat theo mặc định. Chỉ ghi cơ chế quản lý/truy cập secrets phù hợp và người/nhóm chịu trách nhiệm nếu thực có, không đưa giá trị bí mật vào gói.
+
+Tạo archive chỉ khi thuộc yêu cầu bàn giao. Dùng danh sách tệp rõ ràng, tránh gom toàn workspace theo wildcard. Kiểm đọc/giải nén/danh mục/hash trong phạm vi cho phép, không tự upload, gửi email hoặc publish. Nếu chỉ cung cấp đường dẫn/repo revision thay archive, kiểm khả năng tiếp cận trong quyền hiện có và nêu phần người nhận còn phải xác nhận; không bịa họ đã truy cập được.
+
+## Tài liệu cho người tiếp nhận
+
+Dùng [receiver guide](../assets/receiver-guide-template.md). Chọn tài liệu theo nhu cầu thật: quick start, thao tác theo nhiệm vụ, reference cấu hình/interface và giải thích quyết định trọng yếu. Dùng nguồn đã duyệt hoặc hướng dẫn thực, không đoán command/path/runtime/version. Ghi rõ “đã chạy xác minh” và “hướng dẫn chưa thực thi” cùng evidence/giới hạn.
+
+Đầu mối/trách nhiệm, phạm vi hỗ trợ, training hoặc quy trình nhận sự cố chỉ ghi khi đã biết/được thống nhất. Attendance buổi training không tự là nghiệm thu vận hành. Nếu thiếu thông tin thật thì nêu câu hỏi hoặc chưa được chỉ định, không giao người hoặc cam kết SLA/warranty/due date thay họ.
+
+Nếu bàn giao vận hành nằm trong scope: dẫn tới config/dependency/environment, startup/shutdown, health check, monitoring/log, incident/troubleshooting, backup/restore/migration/rollback và quyền cần thiết. Điều nào không áp dụng ghi lý do. Đây là checklist tài liệu theo bối cảnh, không là quyền thực thi trên production. Restore/rollback/migration test, chuyển tài khoản, thay on-call hoặc deploy cần quyền/phạm vi thực; nếu chưa được giao thì chỉ ghi hướng dẫn/chưa xác minh.
+
+## Review và xác nhận nhận bàn giao
+
+Kiểm gói so scope/candidate đã nghiệm thu, inventory và hash, đường dẫn, hướng dẫn, test evidence, lỗi còn tồn, ngoại lệ/điều kiện theo dõi và trách nhiệm đã xác nhận. Mỗi HANDOVER-ISSUE có baseline/vị trí/evidence, tác động, severity, đề xuất, blocks_completion và lý do, trạng thái. Giữ ID khi sửa/review lại; thiếu evidence không tự resolved. Số liệu lấy từ danh sách thật, không đổi test lỗi thành PASS trong tổng kết.
+
+Phân biệt các sự kiện: nhận được tệp, kiểm tra có thể mở, kiểm chứng build/chạy, tiếp nhận trách nhiệm, phê duyệt giai đoạn, go-live. Không suy ra sự kiện sau từ sự kiện trước. [Mẫu review/receipt](../assets/handover-review-receipt-template.md) ghi nguồn xác nhận và giới hạn, không điền tên/chữ ký/thời điểm dự kiến như sự thật.
+
+Đủ artifact/evidence theo scope và không còn blocker thì awaiting_approval. Khi người có quyền chấp nhận đúng gói/version, ghi approval event và approved rồi project_status=completed theo state-and-approvals. Một câu xác nhận rõ có thể thực hiện cả receipt/approval nếu đủ ý và thẩm quyền; không bắt thêm chữ ký trùng lặp. Nếu chỉ “đã tải file”, chưa đủ ý duyệt thì chỉ ghi receipt đó, không completed.
+
+Completed không đồng nghĩa production đã chạy, mọi dịch vụ được chuyển quyền hoặc nghĩa vụ tương lai đã hết. Ngoại lệ phải có xác nhận thật về phạm vi/rủi ro, giữ nguyên lỗi/giới hạn và việc theo dõi; không đóng dự án khi vẫn còn blocker trong scope được duyệt. Không tự đặt legal/compliance signoff hoặc cam kết hỗ trợ không có trong hợp đồng/phạm vi.
+
+## Snapshot và thay đổi sau bàn giao
+
+Gói và draft receipt/report lưu `<lifecycle-root>/handover/vN/`; manifest chứa artifact cụ thể và hash, tham chiếu các baseline đã duyệt. Không hash state/log approval đang thay đổi, chính manifest hoặc event phê duyệt Handover sắp ghi vào một vòng tự tham chiếu. Quyết định cuối lưu append-only bên ngoài snapshot rồi state trỏ tới event đó, không sửa tệp đã đóng chỉ để gắn nhãn approved.
+
+Đổi gói sau khi trình/duyệt tạo vN+1 và giữ gói/log cũ. Thay tài liệu thuần túy vẫn cần snapshot mới nếu artifact đã được duyệt thay đổi; thay code/candidate/tiêu chí nghiệm thu phải đánh giá lại các cổng bị tác động, không chỉ duyệt lại inventory để che lỗi UAT cũ. Mở lại dự án đã completed khi cần sửa thì cập nhật trạng thái active/blocked theo thực tế và chờ duyệt lại phần liên quan.
+
+Review-only không sửa code, tài liệu nguồn, state/approval hoặc tự thực thi hành động vận hành. Nếu chưa có hồ sơ lifecycle, lưu report tại thư mục review hiện có hoặc docs/handover-reviews/<review-id>/ khi được yêu cầu lưu, không tạo state/project_id giả. Dùng cùng nguồn Codex/Claude Code và quyền công cụ hiện tại, không cần plugin nguồn, nhiều agent hoặc dịch vụ bên ngoài.
+
+
+---
+
+## SOURCE: software-handover/assets/handover-package-template.md
+
+# Gói bàn giao — phạm vi thực
+
+> Mẫu chưa điền. Chỉ liệt kê artifact thật đã kiểm tra; không coi gói dự thảo là người nhận đã duyệt.
+
+## Metadata và phạm vi
+
+project_id; stage=handover; version/status; nguồn skill thực dùng; phạm vi bàn giao, người/đơn vị nhận nếu đã biết; ngoài phạm vi và phương thức nhận đã thống nhất.
+
+## Baseline và candidate
+
+| Stage | Version/candidate | Manifest/hash thực | Approval event đối chiếu | Input chain khớp/còn hiệu lực? |
+| --- | --- | --- | --- | --- |
+
+Requirement/Spec/Architecture/Detail Design/Coding/Unit/Integration/System/UAT. Ghi quyết định nghiệm thu UAT, phạm vi và điều kiện liên quan. Không dùng build khác với bản được chấp nhận.
+
+## Inventory và kiểm tra gói
+
+Đường dẫn inventory thực; artifact/code revision/build/config mẫu/dependency/migration/tài liệu/evidence trong scope. Ghi phần checked_present/checked_missing/inaccessible/not_checked/not_applicable kèm lý do. Manifest không chứa state/log sống, chính nó hoặc approval event tương lai tạo vòng tự hash.
+
+## Hướng dẫn tiếp nhận
+
+Liên kết quick start, how-to/reference/giải thích quyết định theo nhu cầu, bước build/chạy và kiểm tra, vận hành/troubleshooting khi thuộc scope. Lệnh đã kiểm chứng có evidence; lệnh chưa chạy phải ghi giới hạn. Không ghi giá trị secrets/credential vào gói.
+
+## Lỗi còn tồn, điều kiện và hỗ trợ
+
+Issue/known limitation; kết quả test nguyên trạng; ngoại lệ UAT; công việc còn theo dõi; chủ thể/trách nhiệm/hạn/SLA chỉ khi thật sự đã thống nhất. Chưa biết thì ghi chưa xác nhận, không tự cam kết.
+
+## Review và trình bàn giao
+
+Report vấn đề/điểm chặn, receipt dự thảo, vị trí gói/manifest đúng bản. Chờ người có quyền duyệt đúng version trước completed. Không tự upload, gửi tài liệu ra ngoài, chuyển quyền dịch vụ hoặc deploy.
+
+
+---
+
+## SOURCE: software-handover/assets/receiver-guide-template.md
+
+# Hướng dẫn cho người tiếp nhận
+
+> Mẫu điền theo scope bàn giao, không phải runbook đã được chạy. Tham chiếu tài liệu chuẩn hiện có, không tạo bản cạnh tranh hoặc lệnh giả.
+
+## Bắt đầu
+
+Sản phẩm/phạm vi, phiên bản/candidate, mục tiêu, nguồn chuẩn, nơi đọc Requirement/Spec/Design/test/UAT và known issues. Phần ngoài phạm vi hoặc chưa chuyển giao.
+
+## Công cụ, cấu hình và chạy
+
+Prerequisites/runtime/dependency thật; cấu hình mẫu không bí mật; nguồn cấp quyền/secrets đã thống nhất; lệnh build/start/check thực; dữ liệu/migration nếu có. Với mỗi bước ghi đã chạy xác minh (candidate/môi trường/evidence) hay chỉ là hướng dẫn chưa thực thi.
+
+## Tác vụ thường gặp và tham chiếu
+
+Hướng dẫn theo vai trò/nhiệm vụ thực; interface/API/config reference và quyết định kiến trúc quan trọng khi cần. Không buộc tutorial dài nếu người nhận chỉ cần cách vận hành một tác vụ.
+
+## Vận hành — chỉ khi thuộc phạm vi
+
+Startup/shutdown, health/log/monitoring, xử lý sự cố, backup/restore/migration/rollback và điều kiện/quyền cần thiết; vị trí tài liệu hiện có và giới hạn chưa xác minh. Không tự chạy hành động production từ hướng dẫn này.
+
+## Trách nhiệm và hỗ trợ
+
+Người/nhóm/đơn vị thực sự đã xác nhận, phạm vi tiếp nhận, kênh/giờ/SLA nếu đã thống nhất và việc cần theo dõi. Không đưa token, số liên lạc riêng hoặc thông tin nhạy cảm không cần thiết vào gói chia sẻ.
+
+## Xác minh tiếp nhận
+
+Điều gì người nhận cần thử/xác nhận, evidence cần ghi và điểm chưa rõ. Tải/mở file không tự là build/chạy được, tiếp nhận vận hành hoặc nghiệm thu toàn bộ.
+
+
+---
+
+## SOURCE: software-handover/assets/handover-review-receipt-template.md
+
+# Review và xác nhận bàn giao — dự thảo
+
+> Không tự điền chữ ký, tên, thời điểm hoặc quyết định của người nhận. Review-only không sửa nguồn/state hoặc tự gửi gói ra ngoài.
+
+## Phạm vi review
+
+project_id nếu có; handover version; package/manifest/hash thực; candidate nghiệm thu; inventory/tài liệu đã đọc; phần chưa truy cập; nguồn hướng dẫn skill và giới hạn.
+
+## Phát hiện
+
+| Issue ID | Artifact/baseline | Vị trí/evidence | Ảnh hưởng/severity | Đề xuất | Blocks completion? Vì sao? | Trạng thái/retest |
+| --- | --- | --- | --- | --- | --- | --- |
+
+Phân biệt missing, inaccessible và not_checked. Không phát hiện vấn đề chỉ nghĩa trong scope đã review. Lỗi/ngoại lệ test giữ nguyên trạng thái thật.
+
+## Sự kiện tiếp nhận thực
+
+| Sự kiện | Người/vai trò thực | Scope/version/hash | Nguồn xác nhận/thời điểm thực | Giới hạn/điều kiện |
+| --- | --- | --- | --- | --- |
+
+Ghi đúng sự kiện xảy ra: nhận file, mở/đọc, kiểm build/chạy, tiếp nhận trách nhiệm hoặc duyệt Handover. Không suy ra sự kiện sau từ sự kiện trước. Nếu chưa có xác nhận thì ghi pending, không bịa bằng chứng.
+
+## Trình duyệt và kết luận
+
+Điểm chặn, ngoại lệ/việc theo dõi có xác nhận thật, người có quyền chấp nhận gói và câu duyệt đúng version. Quyết định cuối ghi approval event append-only ngoài snapshot; không sửa gói đã đóng để chèn nhãn approved. Chỉ approved và không còn blocker mới completed, không đồng nghĩa go-live/production đã triển khai.
+
+
+---
+
+## SOURCE: software-lifecycle/references/engineering-coding-standards.md
+
+# Software Engineering Coding Standards
+
+Áp dụng cùng một hợp đồng cho Codex CLI/IDE và Claude Code khi phân tích hiện trạng, thiết kế Architecture/Detail Design, coding và review các bước này. Đọc trước khi quyết định cấu trúc hoặc sửa mã. Kế thừa Requirement → Specification → Architecture → Detail Design đã duyệt theo từng stage; tiêu chuẩn này không tự thay baseline hoặc mở rộng quyền/phạm vi.
+
+## Nguyên tắc bắt buộc
+
+1. Đọc quy định repo áp dụng, kiến trúc, coding convention, config lint/type/static analysis, API/schema, test và module tương tự trước khi đề xuất hoặc triển khai. Ghi đường dẫn bằng chứng; ưu tiên tái sử dụng cấu trúc và convention hiện tại.
+2. Không tự ý đổi cấu trúc hệ thống, stack, public contract hoặc dependency boundary. Nếu cần đổi: ghi lý do, phương án, tác động đến chức năng hiện có, caller/API/schema/dữ liệu/config/dependency/test và kế hoạch chuyển đổi/rollback phù hợp; quay về đúng stage bị ảnh hưởng theo quy tắc baseline/phê duyệt. Không sửa ngược thiết kế để hợp thức hóa code.
+3. Giữ thay đổi trong yêu cầu; không refactor/format/nâng dependency hoặc sửa thành phần không liên quan. Giữ thay đổi cục bộ của người dùng. Nếu convention cũ xung đột yêu cầu bảo mật/chất lượng bắt buộc, report xung đột và đề xuất thay đổi tập trung, không sao chép lỗi chỉ để giống mã cũ.
+4. Không tạo abstraction, tầng trung gian hoặc Design Pattern không cần thiết. Không thêm code trùng lặp cho cùng quy tắc/hành vi: tìm và dùng lại implementation hiện có; nếu cần gom logic, giới hạn ở phần liên quan và kiểm tra tác động. Không gộp các đoạn trông giống nhau nhưng mang quy tắc nghiệp vụ khác chỉ để DRY.
+5. Mọi thay đổi phải giữ tương thích với chức năng hiện có trong phạm vi ảnh hưởng. Chứng minh qua so sánh contract, dữ liệu và regression phù hợp; không cam kết “không ảnh hưởng” chỉ vì diff nhỏ. Thay đổi breaking có chủ đích phải được xác định trong baseline được duyệt và có phương án tương thích/chuyển đổi rõ.
+6. Sau khi lập trình, bắt buộc kiểm tra và chạy test phù hợp trên revision cuối; sửa tiếp thì chạy lại phần bị ảnh hưởng. Thiếu quyền/công cụ/môi trường hoặc test chưa chạy là BLOCKED/NOT_RUN, không phải PASS. Không tự bỏ test hoặc tắt check để tiếp tục.
+7. Báo rõ tệp thêm/sửa/xóa, lý do từng thay đổi, REQ/SPEC/ARCH/DD nguồn, kết quả kiểm chứng và rủi ro còn tồn. Kết quả phải liên kết evidence thực; không bảo đảm tuyệt đối rằng việc dùng skill làm sản phẩm tự đạt chuẩn.
+
+## Mười nhóm tiêu chuẩn
+
+| ID | Nhóm | Quy tắc thực hiện và bằng chứng cần có |
+| --- | --- | --- |
+| SE-01 | Architecture | Xác định MVC, Layered Architecture, Modular Design và Separation of Concerns đang/được dùng ở đâu. Với MVC, phân biệt vai trò model/view/controller; với phân lớp, ghi trách nhiệm và chiều phụ thuộc; với module, ghi interface, ownership và giới hạn truy cập. Không ép hệ thống CLI/library/event-driven dùng MVC hoặc đồng thời thêm mọi kiểu kiến trúc. Giữ convention đã duyệt; phần không phù hợp phải có lý do theo đặc tính hệ thống. Bằng chứng: sơ đồ, module/path và quyết định kiến trúc. |
+| SE-02 | SOLID, DRY, KISS, YAGNI | Trách nhiệm rõ (SRP); mở rộng theo nhu cầu có thật, không sửa lan truyền thiếu kiểm soát (OCP); implementation giữ đúng contract của abstraction (LSP); interface vừa đủ cho consumer (ISP); logic mức cao phụ thuộc contract phù hợp (DIP). Dùng SOLID theo ngôn ngữ/framework, không bắt code thủ tục/hàm thuần sinh class/interface. Tái sử dụng logic, giải pháp đơn giản, không làm tính năng/abstraction dự phòng chưa được yêu cầu. Bằng chứng: trách nhiệm, contract, call path và lý do tách/gộp. |
+| SE-03 | Design Patterns | Chỉ chọn pattern giải quyết vấn đề nghiệp vụ/kỹ thuật cụ thể trong scope. Ghi vấn đề, giải pháp đơn giản hơn đã cân nhắc, pattern hoặc quyết định không dùng, lợi ích, chi phí và ảnh hưởng. Không thêm Factory/Repository/Strategy/Observer hoặc pattern khác chỉ vì checklist có tên; không mặc định phải tạo ADR cho lựa chọn nhỏ. |
+| SE-04 | Clean Code | Tên biến/hàm/module diễn đạt ý nghĩa nghiệp vụ, theo ngôn ngữ và convention; hàm có trách nhiệm rõ, luồng dễ đọc, xử lý lỗi tường minh. Hạn chế hàm quá dài, nesting và logic phức tạp bằng phân rã có ý nghĩa; dùng ngưỡng lint/complexity của dự án khi có, không bịa giới hạn số dòng chung. Comment giải thích lý do/ràng buộc, không lặp lại code; không để dead code, stub hoặc TODO đóng vai chức năng đã xong. |
+| SE-05 | Dependency Management / DI | Dùng Dependency Injection tại boundary có dependency để caller/composition root/framework cung cấp implementation/config qua constructor, tham số hoặc cơ chế DI hiện hữu. Hạn chế coupling, dependency cycle và khởi tạo hạ tầng ẩn trong business logic; tách I/O để kiểm thử được. Không thêm DI container/framework cho hàm thuần hoặc dependency đơn giản không cần; ghi cách wiring/lifecycle và lý do phần không áp dụng. Dependency package mới phải cần thiết, tương thích, giới hạn phạm vi; giữ lockfile theo công cụ dự án. |
+| SE-06 | Security | Validate kiểu/định dạng/giới hạn dữ liệu tại trust boundary phía server hoặc boundary thực thi; client validation không thay validation đó. Kiểm quyền hành động và tài nguyên theo user/tenant đúng scope, không chỉ ẩn UI. Xử lý lỗi an toàn, không lộ stack/secrets/PII; secret đi qua cơ chế cấu hình được phép. Với DB/input không tin cậy, dùng parameterization/escaping hoặc encoding đúng ngữ cảnh theo framework. Xác định trường hợp từ chối/unauthorized/invalid input và test thích hợp; không log dữ liệu nhạy cảm. |
+| SE-07 | Performance | Xem xét CPU, RAM, database/I/O và thời gian phản hồi theo workload/NFR đã duyệt. Tránh công việc lặp thừa, truy vấn N+1, đọc toàn bộ tập dữ liệu không giới hạn hoặc giữ tài nguyên không cần thiết trong phần thay đổi. Thiết kế query/index/pagination/batch/cache chỉ khi có căn cứ và đúng semantics. Đặt cách đo và ngưỡng từ yêu cầu; ghi giả định nếu chưa có số liệu. Đo trước/sau khi tối ưu hoặc khi phạm vi yêu cầu; không khẳng định tối ưu chỉ từ đọc mã, không thêm cache/concurrency làm đổi tính đúng đắn vì suy đoán. |
+| SE-08 | Testing | Xác định Unit Test cho logic/biên/lỗi, Integration Test cho boundary/module/API/DB và E2E Test cho luồng người dùng/hệ thống quan trọng phù hợp thay đổi. Dùng suite/framework sẵn có, liên kết AC và regression; test hành vi quan sát được, không mock chính logic cần chứng minh. Sau coding chạy kiểm tra/test phù hợp và ghi command/revision/environment/exit code/log. E2E không nhất thiết UI: CLI/API có thể phù hợp hệ thống. Test không áp dụng phải có lý do phạm vi thật; thiếu môi trường không phải không áp dụng. |
+| SE-09 | Code Quality | Chạy Lint và Static Analysis phù hợp toolchain/repo (type check, analyzer và công cụ security/code analysis nếu scope yêu cầu). Ghi riêng mỗi check; build không thay lint/analyzer/test. Xử lý cảnh báo quan trọng liên quan thay đổi, phân biệt cảnh báo mới với tồn tại trước bằng evidence. Không tắt rule, thêm suppression, hạ severity hoặc loại tệp để che lỗi; suppression thực sự cần thiết phải có căn cứ theo quy định repo và hiển thị rủi ro. Thiếu công cụ bắt buộc thì BLOCKED; không tự thêm một toolchain khác để đủ checklist. |
+| SE-10 | Documentation | Cập nhật kiến trúc/sơ đồ, API/interface/schema, module responsibilities, hướng dẫn build/chạy/config và quyết định kỹ thuật khi thay đổi tác động tới chúng. ADR cho quyết định quan trọng; dùng hình thức ghi quyết định hiện có nếu tương đương. Tài liệu phải khớp code/contract/baseline cuối, chỉ rõ assumption/giới hạn và liên kết REQ/SPEC/ARCH/DD, test/evidence. Không tạo tài liệu hình thức không liên quan hoặc chứa secret. |
+
+## Đầu ra theo giai đoạn
+
+**Architecture:** khảo sát cấu trúc/convention hiện tại và chỉ ra phần kế thừa; thể hiện trách nhiệm, tầng/module, trust boundary và chiều phụ thuộc trên tài liệu/sơ đồ. Đánh giá pattern, SOLID/DI ở mức kiến trúc; xác định security/performance drivers, chiến lược Unit/Integration/E2E, static analysis dự kiến và quyết định cần ghi. Ghi tác động/compatibility của thay đổi cấu trúc; không viết mã nghiệp vụ hoặc tuyên bố tests đã chạy chỉ vì có chiến lược kiểm thử.
+
+**Detail Design:** kế thừa các quyết định đã duyệt, chi tiết contract, module/function/class phù hợp, dependency injection/wiring, validation/quyền/lỗi, query/transaction/resource bounds. Định nghĩa test cases/intent cho biên, lỗi, tương thích và luồng E2E phù hợp; xác định vị trí test/lint/analyzer sẵn có và điều kiện thực thi. Khi thiết kế cần thay kiến trúc, report và quay về Architecture, không tự đổi ngầm.
+
+**Coding:** triển khai đúng thiết kế/convention, hạn chế diff, dùng lại logic và nối đầy đủ DI/contract. Kiểm tra tương thích API/data/caller và chạy lint, static analysis, test phù hợp trên bản cuối; cập nhật tài liệu và báo cáo tệp/lý do/kết quả/rủi ro. Chạy Unit/Integration/E2E trong Coding để kiểm chứng phần thay đổi không tự duyệt các stage Unit Test, Integration Test, System Test. E2E chính thức được truy vết ở System Test theo hợp đồng hiện có, không sinh stage mới hoặc bỏ cổng kiểm thử.
+
+Với review-only: chỉ đánh giá code/tài liệu trong scope, ghi nhận bằng chứng hoặc thiếu bằng chứng; không tự sửa hoặc chạy lệnh ngoài quyền đã cho. Không tuyên bố đã đáp ứng kiểm thử từ review tĩnh. Với plan-only: xác định kế hoạch/tiêu chí, không gán PASS cho test thực thi tương lai.
+
+## Checklist và cổng chuyển bước
+
+Dùng [mẫu rà soát tiêu chuẩn](../assets/engineering-standards-review-template.md) trong deliverable hoặc report hiện có, không cần tạo hệ báo cáo song song. Mỗi SE-01…SE-10 có kết luận theo **đúng giai đoạn** và evidence cụ thể; tách thành check con nếu một nhóm có nhiều kiểm chứng bắt buộc. Architecture/Detail Design PASS chỉ nghĩa nội dung thiết kế đã được rà soát đủ; không phải code/test runtime PASS.
+
+Đưa checks vào JSON/Excel theo [progression-and-excel.md](progression-and-excel.md), ví dụ id=`SE-08-IT`, name mô tả việc kiểm tra thực, required theo scope, status và evidence/reason thật. Không gom nhiều check chưa đạt dưới một SE-08 PASS. Giữ đủ nội dung rà soát trong Markdown/HTML hiện có và dẫn đường dẫn từ Excel. Baseline/manifest phải nhận diện reference tiêu chuẩn này trong skill_sources nếu đã dùng.
+
+Chỉ `NOT_APPLICABLE` khi thật sự ngoài phạm vi/không có đối tượng kiểm tra, có reason cụ thể, required=false theo hợp đồng của stage. Không dùng NOT_APPLICABLE cho test hoặc công cụ cần thiết nhưng chưa chạy/chưa có môi trường; phải NOT_RUN/BLOCKED. Không bắt mỗi stage chạy cùng bộ công cụ: thiết kế review kế hoạch/contract, Coding kiểm chứng code thực.
+
+Mọi issue chưa xử lý/cảnh báo cần xử lý, kiểm tra bắt buộc chưa đạt hoặc thiếu evidence đều được report theo scope; với stop_on_issue, dừng bước hiện tại và xuất Excel kể cả Minor/Observation. Không tự chấp nhận rủi ro, không lược issue để đi tiếp. Báo ngay phần cần người dùng quyết định và điều kiện tiếp tục; ngoại lệ giữ nguyên kết quả kiểm tra thực và dùng quy tắc phê duyệt hiện có.
+
+
+---
+
+## SOURCE: software-lifecycle/assets/engineering-standards-review-template.md
+
+# Rà soát Software Engineering Coding Standards
+
+> Mẫu chưa điền. Áp dụng cho Architecture / Detail Design / Coding / review tương ứng trên Codex hoặc Claude Code. Kết luận theo giai đoạn thực; không dùng kế hoạch hoặc review thiết kế thay test đã chạy.
+
+## Phạm vi và kế thừa
+
+project_id nếu có; stage/mode/version; baseline và code revision/hash thực; Requirement/Spec/Architecture/DD nguồn phù hợp stage; quy định/convention/config hiện có đã đọc (đường dẫn); phần giữ nguyên; thay đổi cục bộ có trước; phạm vi chưa truy cập được.
+
+## Ma trận tiêu chuẩn
+
+| Check ID | Nhóm | Phạm vi / áp dụng thế nào | Bắt buộc? | PASS/FAIL/BLOCKED/NOT_RUN/NOT_APPLICABLE | Evidence file/symbol/decision/log thực | Lý do / Issue ID / rủi ro |
+| --- | --- | --- | --- | --- | --- | --- |
+| SE-01 | MVC / Layered / Modular / SoC | | | | | |
+| SE-02 | SOLID / DRY / KISS / YAGNI | | | | | |
+| SE-03 | Design Patterns phù hợp | | | | | |
+| SE-04 | Clean Code | | | | | |
+| SE-05 | DI / dependency / coupling | | | | | |
+| SE-06 | Validation / quyền / lỗi / dữ liệu nhạy cảm | | | | | |
+| SE-07 | CPU / RAM / DB / response time | | | | | |
+| SE-08 | Unit / Integration / E2E / regression | | | | | |
+| SE-09 | Lint / Static Analysis / warnings | | | | | |
+| SE-10 | Architecture / API / module / decisions docs | | | | | |
+
+Tách nhóm thành check con khi cần (SE-08-UT, SE-08-IT, SE-08-E2E, SE-09-LINT, SE-09-STATIC…) để giữ kết quả riêng. Chỉ ghi NOT_APPLICABLE khi có lý do thật và không bắt buộc; thiếu môi trường là BLOCKED/NOT_RUN. Ghi tên công cụ/lệnh tìm được thật, không điền lệnh mẫu thành evidence.
+
+## Pattern / abstraction / thay đổi cấu trúc
+
+| Vấn đề và REQ/SPEC/ARCH/DD nguồn | Hiện trạng và phương án đơn giản | Pattern/DI/abstraction dùng lại hoặc chọn | Vì sao cần / không cần | Contract/caller/data/config/test bị ảnh hưởng | Compatibility / migration / rollback khi cần | Quyết định / baseline |
+| --- | --- | --- | --- | --- | --- | --- |
+
+## Tệp đã thay đổi và lý do
+
+| File/path/symbol | Thêm/sửa/xóa | Lý do / yêu cầu nguồn | Ảnh hưởng chức năng hiện có | Kiểm chứng / tài liệu liên quan |
+| --- | --- | --- | --- | --- |
+
+## Kiểm chứng và rủi ro còn tồn
+
+| Check/test ID / AC | Unit/Integration/E2E/Lint/Static/contract/performance/design-review | Revision / môi trường / thư mục | Lệnh hoặc thao tác review thực | Thời điểm / exit code khi có | Trạng thái thực | Log/evidence | Giới hạn / Issue ID |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+
+Phân biệt kế hoạch kiểm chứng với thực thi. Nêu warnings mới/cũ, kết quả regression/tương thích trong phạm vi, phần chưa chạy, rủi ro còn tồn, câu hỏi cần xác nhận và điều kiện tiếp tục. Có hoặc không có issue đều liên kết workbook Excel đã kiểm tra; giữ cổng dừng/chuyển bước theo policy, không tự thông qua stage kiểm thử sau chỉ nhờ report này.
+
