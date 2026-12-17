@@ -1,9 +1,13 @@
 ---
 name: software-lifecycle
-description: Điều phối dự án phần mềm qua yêu cầu, đặc tả, kiến trúc, thiết kế chi tiết, coding, kiểm thử và UAT; lưu trạng thái và tự chuyển bước sạch theo chính sách được cho phép, dừng khi có vấn đề/xác nhận; luôn báo cáo Excel. Dùng khi người dùng muốn quy trình phát triển nhiều giai đoạn có cổng phê duyệt.
+description: Điều phối dự án phần mềm theo chế độ đầy đủ nhiều giai đoạn hoặc cơ bản từ ý tưởng đến coding, không yêu cầu tài liệu thiết kế riêng và để AI chọn test. Lưu trạng thái, chuyển bước sạch theo policy, dừng khi có vấn đề hoặc cần xác nhận và xuất Excel.
 ---
 
 # Quy trình phần mềm có phê duyệt
+
+## Chọn chế độ đầy đủ hoặc cơ bản
+
+Giữ `workflow_mode=full` cho luồng 10 stage hiện tại nếu chưa có lựa chọn khác. Khi người dùng yêu cầu từ ý tưởng đến coding/chế độ cơ bản, dùng `workflow_mode=basic` và đọc [basic-workflow.md](references/basic-workflow.md) trước khi thực hiện: làm rõ vừa đủ → Coding → AI tự chọn kiểm tra/test → báo kết quả/Excel. Không yêu cầu tài liệu Requirement/Spec riêng, Architecture/Detail Design hoặc chạy các stage test/UAT/Handover riêng; không tạo approval giả cho bước không áp dụng. Basic kết thúc tại Coding khi đủ điều kiện, không tự chuyển Unit Test. Quy tắc basic ưu tiên các yêu cầu tài liệu/cổng full bên dưới; scope, chất lượng code, evidence và quyền vẫn giữ.
 
 ## Tương thích nhiều AI host
 

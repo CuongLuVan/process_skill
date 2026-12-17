@@ -122,6 +122,8 @@ def report_sheets(reports):
     for report in reports:
         if report["project_id"] != current["project_id"]:
             raise ValueError("History must belong to the same project")
+        if report.get("workflow_mode", "full") != current.get("workflow_mode", "full"):
+            raise ValueError("Keep basic and full workflow histories in separate workbooks")
     keys = [(r["stage"], r["run_id"]) for r in reports]
     if len(keys) != len(set(keys)):
         raise ValueError("Duplicate stage/run_id in history")
@@ -131,6 +133,9 @@ def report_sheets(reports):
                ["Thời điểm từ nguồn", current["generated_at"]], ["Tóm tắt", current["summary"]],
                ["Phạm vi", current["operation_mode"]], ["Chế độ", current["execution_mode"]],
                ["Chính sách", current["progression_policy"]], ["Đề xuất hành động", decision["action"]],
+               ["Workflow mode", current.get("workflow_mode", "full")],
+               ["Basic scope", current.get("basic_brief", "")],
+               ["AI test strategy", current.get("test_strategy", {})],
                ["Bước kế tiếp dự kiến", decision["next_stage"]], ["Cơ sở đủ điều kiện", decision["basis"]],
                ["Vấn đề còn cần xử lý", len(outstanding_issues(current))],
                ["Lý do / cần người dùng xử lý", "\n".join(decision["reasons"])],
@@ -141,6 +146,9 @@ def report_sheets(reports):
     for r in reports:
         latest[r["stage"]] = r
     for stage in STAGES:
+        if current.get("workflow_mode", "full") == "basic" and stage != "coding":
+            stages.append([stage, "", "not_applicable", "", "", "", "", "Ngoài phạm vi basic; chưa thực hiện/duyệt"])
+            continue
         r = latest.get(stage)
         stages.append([stage, r["version"], r["stage_status"], evaluate(r)["action"], r["run_id"],
                        len(outstanding_issues(r)), r["generated_at"], r["summary"]] if r else

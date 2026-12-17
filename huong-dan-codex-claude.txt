@@ -1,3 +1,114 @@
+HƯỚNG DẪN CHẠY CHẾ ĐỘ CƠ BẢN THEO TỪNG AI
+Cập nhật: 2026-12-17
+
+Chọn công cụ ở mục 1–8 bên dưới. Các câu bắt đầu bằng python/aider là LỆNH TERMINAL; các câu bắt đầu bằng $software-lifecycle, /software-lifecycle hoặc “Nạp/Đọc…” là NỘI DUNG GỬI TRONG CHAT CỦA AI, không chạy trong PowerShell.
+
+Ví dụ đường dẫn bộ skill hiện tại: D:/Cuong/quy_trinh.
+Dự án đích minh họa: D:/DuAn/quan-ly-cong-viec — thay bằng thư mục dự án thật đã tồn tại. Các ví dụ dưới đây không được tự thực thi khi đọc hướng dẫn. Chưa cài host thì cài/đăng nhập host theo tài liệu của công cụ; installer của bộ này chỉ liên kết skill.
+
+1. CODEX CLI / CODEX TRONG IDE
+
+Nếu skill chưa được nhận diện, chạy trong TERMINAL:
+  python "D:/Cuong/quy_trinh/scripts/install_skills.py" --project "D:/DuAn/quan-ly-cong-viec" --host codex
+Lệnh trên chỉ xem kế hoạch. Để cài khi đã kiểm tra đúng đích:
+  python "D:/Cuong/quy_trinh/scripts/install_skills.py" --project "D:/DuAn/quan-ly-cong-viec" --host codex --apply
+
+Mở dự án đích trong Codex/IDE, nạp lại phiên nếu cần; dùng /skills hoặc gõ $ để kiểm tra/chọn software-lifecycle.
+DÁN VÀO CHAT CODEX:
+  $software-lifecycle Dùng workflow_mode=basic, execution_mode=pipeline cho dự án hiện tại. Ý tưởng: làm ứng dụng quản lý công việc, có thêm/sửa/xóa, lọc trạng thái và lưu dữ liệu. Làm rõ vừa đủ rồi coding, không tạo tài liệu Requirement/Spec/Architecture/Detail Design riêng. Test do AI tự quyết định theo thay đổi; báo lý do và kết quả thực, xuất Excel. Có vấn đề cần tôi quyết định thì dừng. Không tự commit/push/deploy.
+
+Thay phần “Ý tưởng: …” bằng yêu cầu thật. Nếu skill chưa được discovery nhưng host được phép đọc nguồn, dùng mục 8.
+
+2. CLAUDE CODE
+
+Nếu chưa nạp skill, chạy trong TERMINAL (thêm --apply sau khi xem kế hoạch đúng đích):
+  python "D:/Cuong/quy_trinh/scripts/install_skills.py" --project "D:/DuAn/quan-ly-cong-viec" --host claude
+  python "D:/Cuong/quy_trinh/scripts/install_skills.py" --project "D:/DuAn/quan-ly-cong-viec" --host claude --apply
+
+Mở Claude Code tại dự án đích, nạp lại phiên khi cần.
+DÁN VÀO CHAT CLAUDE CODE:
+  /software-lifecycle Dùng workflow_mode=basic, execution_mode=pipeline cho dự án hiện tại. Ý tưởng: làm ứng dụng quản lý công việc, có thêm/sửa/xóa, lọc trạng thái và lưu dữ liệu. Làm rõ vừa đủ rồi coding, không tạo tài liệu Requirement/Spec/Architecture/Detail Design riêng. Test do AI tự quyết định theo thay đổi; báo lý do và kết quả thực, xuất Excel. Có vấn đề cần tôi quyết định thì dừng. Không tự commit/push/deploy.
+
+Nếu dùng cả Codex + Claude trên cùng dự án, --host both liên kết cho hai công cụ. Chỉ cho một host ghi dự án tại một thời điểm; không chạy hai chat cùng sửa state/code.
+
+3. OPENCODE
+
+TERMINAL (preview rồi mới --apply nếu cần):
+  python "D:/Cuong/quy_trinh/scripts/install_skills.py" --project "D:/DuAn/quan-ly-cong-viec" --host opencode
+  python "D:/Cuong/quy_trinh/scripts/install_skills.py" --project "D:/DuAn/quan-ly-cong-viec" --host opencode --apply
+
+Mở OpenCode tại dự án đích. Nếu đã nhận cùng bộ qua .agents/skills thì không cần liên kết thêm.
+DÁN VÀO CHAT OPENCODE:
+  Nạp skill software-lifecycle. Chạy workflow_mode=basic, execution_mode=pipeline trong dự án hiện tại. Ý tưởng: [mô tả thật]. Làm rõ vừa đủ rồi coding; không tạo tài liệu Requirement/Spec/Architecture/Detail Design riêng. AI tự quyết định test, báo lý do/kết quả và xuất Excel; có vấn đề cần tôi quyết định thì dừng. Không tự commit/push/deploy.
+
+Không giả định /software-lifecycle là slash command đã đăng ký trên OpenCode; yêu cầu agent nạp skill theo tên như câu trên.
+
+4. GEMINI CLI
+
+TERMINAL (preview rồi mới --apply nếu cần):
+  python "D:/Cuong/quy_trinh/scripts/install_skills.py" --project "D:/DuAn/quan-ly-cong-viec" --host gemini
+  python "D:/Cuong/quy_trinh/scripts/install_skills.py" --project "D:/DuAn/quan-ly-cong-viec" --host gemini --apply
+
+Mở Gemini CLI tại dự án đích; trong phiên dùng /skills list và /skills reload khi cần theo phiên bản đang cài.
+DÁN VÀO CHAT GEMINI CLI:
+  Nạp skill software-lifecycle. Chạy workflow_mode=basic, execution_mode=pipeline trong dự án hiện tại. Ý tưởng: [mô tả thật]. Làm rõ vừa đủ rồi coding; không tạo tài liệu Requirement/Spec/Architecture/Detail Design riêng. AI tự quyết định test, báo lý do/kết quả và xuất Excel; có vấn đề cần tôi quyết định thì dừng. Không tự commit/push/deploy.
+
+5. AIDER
+
+TERMINAL — tạo/làm mới context Coding từ bộ nguồn:
+  python "D:/Cuong/quy_trinh/scripts/build_host_context.py" --skill software-coding --output "D:/Cuong/quy_trinh/dist/contexts/software-coding.md" --replace
+
+Mở terminal ở DỰ ÁN ĐÍCH rồi chạy:
+  aider --no-auto-commits --no-dirty-commits --no-gitignore --read "D:/Cuong/quy_trinh/dist/contexts/software-coding.md"
+
+Nếu dự án không có Git và không muốn khởi tạo Git, thêm --no-git. Chọn provider/model theo cấu hình thực. Dùng /read để nạp thêm nguồn/baseline cần thiết và /add cho file thuộc phạm vi được phép sửa; context không tự nhúng code khách hàng hoặc mọi tệp được nhắc đến.
+DÁN VÀO CHAT AIDER:
+  Áp dụng context software-coding vừa nạp với workflow_mode=basic. Ý tưởng: [mô tả thật]. Làm rõ vừa đủ rồi coding trong repo này, không tạo tài liệu thiết kế riêng. AI tự quyết định test và báo lý do/kết quả thực, file đã đổi, rủi ro và Excel. Có vấn đề cần tôi quyết định thì dừng; không tự commit/push/deploy.
+
+Lệnh test/hash/Excel phải được chạy thật bằng cơ chế được cho phép, ví dụ /run khi người vận hành thực hiện. Nếu host chưa chạy được thì ghi BLOCKED/NOT_RUN, không báo đã có file hoặc đã PASS.
+
+6. OLLAMA KẾT HỢP AIDER
+
+Cần Ollama đang phục vụ model thật và Aider đã cấu hình truy cập được. Tạo context như mục 5; từ terminal tại dự án đích, thay MODEL_DA_CO bằng ID model đang có:
+  aider --model ollama_chat/MODEL_DA_CO --no-auto-commits --no-dirty-commits --no-gitignore --read "D:/Cuong/quy_trinh/dist/contexts/software-coding.md"
+
+Sau đó gửi đúng prompt basic ở mục 5. Không tự tải model hoặc đổi server/context/credentials chỉ vì đọc hướng dẫn. Nếu dùng Ollama qua OpenCode thì nạp skill và gửi prompt mục 3 sau khi backend đã được thiết lập. Ollama chat riêng không tự có quyền đọc/ghi repo hoặc chạy test/XLSX.
+
+7. GITHUB COPILOT / CURSOR / IDE AI KHÁC
+
+Mở dự án đích trong chế độ agent có công cụ. Cho agent đọc nguồn skill và refs qua đường dẫn được phép hoặc nạp file context Coding ở mục 5 bằng cơ chế đính kèm của IDE. Gửi prompt basic ở mục 8. Bộ này không giả định mọi IDE có cùng slash command/discovery. Chat không có file/shell chỉ soạn hoặc review dữ liệu được cung cấp, chưa tự triển khai/kiểm chứng được.
+
+8. CÁCH CHUNG KHI CHƯA CÀI SKILL / KHÔNG CÓ SLASH COMMAND
+
+Nếu AI được phép đọc thư mục bộ skill, DÁN VÀO CHAT:
+  Đọc D:/Cuong/quy_trinh/software-lifecycle/SKILL.md và các reference cần thiết. Dùng workflow_mode=basic, execution_mode=pipeline cho dự án đang mở. Ý tưởng: [mô tả thật]. Làm rõ vừa đủ rồi coding, không tạo tài liệu Requirement/Spec/Architecture/Detail Design riêng. Test do AI tự quyết định, báo lý do và kết quả thực, file thay đổi/rủi ro và Excel. Có vấn đề cần tôi quyết định thì dừng. Không tự commit/push/deploy.
+
+Nếu host không đọc được thư mục nguồn bên ngoài workspace, dùng bộ skill đã liên kết/copy đủ 11 thư mục ngang cấp trong dự án hoặc cung cấp context và nguồn cần thiết. Không chỉ gửi đường dẫn rồi coi là AI đã đọc tệp. Nếu chỉ dùng AI chat/API không có runner, cần công cụ file/shell hoặc người dùng cung cấp evidence để thực thi; prompt không tự tạo khả năng chạy code.
+
+KẾT QUẢ MONG ĐỢI TRONG BASIC
+
+AI tiếp nhận ý tưởng → hỏi điểm thực sự chặn nếu có → coding trong scope → tự chọn kiểm tra/test phù hợp → báo tệp/lý do/kết quả/rủi ro và Excel. Không tạo bộ tài liệu thiết kế hoặc gọi các stage Unit/IT/System/UAT/Handover riêng. Thiếu mode vẫn là full; muốn basic phải ghi rõ như các câu mẫu trên. Các hướng dẫn tổng quan/lịch sử ở bên dưới không thay các câu gọi basic cụ thể trong mục này.
+
+Đối chiếu cú pháp host theo tài liệu chính thức, ngày 2026-12-17:
+  Codex (OpenAI Docs): https://learn.chatgpt.com/docs/build-skills
+  Claude Code: https://code.claude.com/docs/en/skills
+  OpenCode: https://opencode.ai/docs/skills/
+  Gemini CLI: https://geminicli.com/docs/cli/skills/
+  Aider: https://aider.chat/docs/usage/conventions.html
+  Aider + Ollama: https://aider.chat/docs/llms/ollama.html
+
+----- HƯỚNG DẪN TỔNG QUAN VÀ CÁC CẬP NHẬT TRƯỚC -----
+
+CHẾ ĐỘ CƠ BẢN: Ý TƯỞNG → CODING (2026-12-17)
+
+Bổ sung workflow_mode=basic trong bộ 11 skill, không thêm skill thứ 12. Luồng: ý tưởng → làm rõ vừa đủ → coding → kiểm tra/test do AI lựa chọn → báo kết quả. Không cần tạo tài liệu Architecture/Detail Design, Requirement/Specification riêng, sơ đồ/ADR hoặc các stage test/UAT/Handover riêng. AI vẫn đọc code/convention và suy nghĩ thiết kế phù hợp trước triển khai; không tạo approval giả cho bước ngoài scope.
+
+Test do AI tự quyết định: có cần viết test mới, chọn Unit/Integration/E2E/smoke/build/lint/manual check nào theo rủi ro và công cụ; không bắt đủ mọi loại. Ghi lý do chọn/không chọn và kết quả thực. Vẫn phải kiểm tra thay đổi phù hợp, giữ kiểm tra repo bắt buộc; thiếu công cụ/môi trường hoặc check đã chọn chưa đạt phải báo BLOCKED/NOT_RUN. Giữ Excel dù sạch/lỗi, scope/security/compatibility và stop_on_issue. Hoàn tất basic là hoàn tất scope coding, không phải nghiệm thu full hoặc deploy.
+
+Cách gọi: “Đọc software-lifecycle/SKILL.md. Chạy chế độ cơ bản từ ý tưởng sau: […]. Làm rõ vừa đủ rồi coding trong project này, không tạo tài liệu Architecture/Detail Design; test do AI tự quyết định, báo lý do và kết quả thực, xuất Excel. Có vấn đề cần tôi quyết định thì dừng.” Có thể gọi software-coding/SKILL.md với workflow_mode=basic để code trực tiếp.
+
+Không chỉ định mode vẫn dùng full như cũ. Không tự đổi full sang basic để vượt cổng; phải có yêu cầu người dùng và giữ lịch sử. Sửa/chạy lại một bước vẫn single_stage, không mở rộng phạm vi. Chi tiết: software-lifecycle/references/basic-workflow.md; mẫu JSON báo cáo: software-lifecycle/assets/basic-report-template.json. Cùng chế độ basic dùng cho Codex, Claude Code, OpenCode, Gemini CLI, Aider và Ollama qua host có công cụ/adapter hiện có.
+
 BỔ SUNG HỖ TRỢ NHIỀU AI HOST (2026-12-16)
 
 Toàn bộ 11 skill dùng cùng nguồn cho Codex, Claude Code, OpenCode, Gemini CLI; Aider dùng context chỉ đọc; Ollama làm model backend qua agent như OpenCode/Aider. GitHub Copilot, Cursor và AI khác dùng adapter tệp/prompt theo khả năng thực của host. Đây là phần mở rộng ưu tiên đối với những mô tả chỉ nói Codex/Claude Code trong hướng dẫn cũ, không thay phương pháp hoặc policy.

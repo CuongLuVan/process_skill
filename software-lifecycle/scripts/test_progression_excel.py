@@ -243,5 +243,96 @@ class WorkbookTests(unittest.TestCase):
         self.assertFalse((self.folder / "invalid.xlsx").exists())
 
 
+class BasicWorkflowTests(unittest.TestCase):
+    def basic(self):
+        r = clean("coding")
+        r.update(workflow_mode="basic", basic_authorization={"reference": "fixture-user", "evidence": "fixture-basic-request"},
+                 basic_brief="fixture idea, scope and acceptance criteria",
+                 test_strategy={"decision": "selected", "reason": "fixture smoke is sufficient", "check_ids": ["C1"]})
+        return r
+
+    def test_basic_finishes_at_coding_and_never_routes_to_unit_test(self):
+        r = self.basic()
+        d = evaluate(r)
+        self.assertEqual((d["action"], d["next_stage"], d["basis"]), ("COMPLETE", None, "policy_auto"))
+        r["execution_mode"] = "single_stage"
+        self.assertEqual(evaluate(r)["action"], "STOP_SINGLE_STAGE")
+
+    def test_legacy_full_still_routes_coding_to_unit_test(self):
+        self.assertEqual(evaluate(clean("coding"))["next_stage"], "unit-test")
+
+    def test_basic_requires_authorization_and_scope(self):
+        for key, value in (("basic_authorization", {}), ("basic_brief", ""), ("baseline_valid", False)):
+            r = self.basic()
+            r[key] = value
+            self.assertEqual(evaluate(r)["action"], "STOP_ISSUES")
+
+    def test_test_decision_is_explicit_and_selected_checks_are_enforced(self):
+        for strategy in ({}, {"decision": "no_tests", "reason": "", "check_ids": []},
+                         {"decision": "selected", "reason": "fixture", "check_ids": []},
+                         {"decision": "no_tests", "reason": "fixture", "check_ids": ["C1"]}):
+            r = self.basic()
+            r["test_strategy"] = strategy
+            with self.assertRaises(ValueError):
+                evaluate(r)
+        r = self.basic()
+        r["test_strategy"]["check_ids"] = ["missing"]
+        self.assertEqual(evaluate(r)["action"], "STOP_ISSUES")
+        r = self.basic()
+        r["checks"][0]["required"] = False
+        self.assertEqual(evaluate(r)["action"], "STOP_ISSUES")
+
+    def test_no_automated_tests_with_reason_still_needs_a_real_check(self):
+        r = self.basic()
+        r["test_strategy"] = {"decision": "no_tests", "reason": "fixture: manual verification fits scope", "check_ids": []}
+        self.assertEqual(evaluate(r)["action"], "COMPLETE")
+        r["checks"] = []
+        self.assertEqual(evaluate(r)["action"], "STOP_ISSUES")
+
+    def test_unrun_failure_issue_and_human_decision_still_stop_basic(self):
+        for status in ("NOT_RUN", "FAIL", "BLOCKED"):
+            r = self.basic()
+            r["checks"][0]["status"] = status
+            self.assertEqual(evaluate(r)["action"], "STOP_ISSUES")
+        r = self.basic()
+        r["issues"] = [issue(severity="Minor")]
+        self.assertEqual(evaluate(r)["action"], "STOP_ISSUES")
+        r = self.basic()
+        r["confirmation_required"] = True
+        self.assertEqual(evaluate(r)["action"], "WAIT_HUMAN")
+        r = self.basic()
+        r["progression_policy"] = "manual"
+        self.assertEqual(evaluate(r)["action"], "WAIT_APPROVAL")
+        r["operation_mode"] = "review_only"
+        self.assertEqual(evaluate(r)["action"], "REPORT_ONLY")
+
+    def test_basic_cannot_claim_design_or_acceptance_stage_completion(self):
+        for stage in STAGES:
+            if stage == "coding":
+                continue
+            r = self.basic()
+            r["stage"] = stage
+            with self.assertRaises(ValueError):
+                evaluate(r)
+
+    def test_basic_excel_marks_inactive_stages_and_rejects_mixed_history(self):
+        from export_excel_report import report_sheets
+        r = self.basic()
+        sheets = dict(report_sheets([r]))
+        inactive = [row for row in sheets["Stages"][1:] if row[0] != "coding"]
+        self.assertEqual(len(inactive), 9)
+        self.assertTrue(all(row[2] == "not_applicable" for row in inactive))
+        self.assertIn(["Workflow mode", "basic"], sheets["Summary"])
+        old = clean("coding")
+        old["run_id"] = "old-full-run"
+        with self.assertRaises(ValueError):
+            report_sheets([old, r])
+        output = Path(tempfile.mkdtemp(prefix="basic-xlsx-test-")) / "report.xlsx"
+        export_workbook([r], output)
+        with ZipFile(output) as z:
+            self.assertIsNone(z.testzip())
+            self.assertIn("not_applicable", z.read("xl/worksheets/sheet2.xml").decode("utf-8"))
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

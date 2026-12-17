@@ -1,9 +1,13 @@
 ---
 name: software-coding
-description: Triển khai, sửa, review và report Coding trong repo hiện tại từ Requirement, Specification, Architecture và Detail Design đã duyệt còn hiệu lực. Truy vết thiết kế tới code, kiểm chứng bằng lệnh thực, hỗ trợ Codex/Claude Code và chờ duyệt trước Unit Test.
+description: Triển khai, sửa, review và report Coding trong repo hiện tại từ chuỗi Requirement/Spec/Design đã duyệt ở chế độ full hoặc từ ý tưởng và scope được cho phép ở chế độ basic. Kiểm chứng thực, AI chọn test phù hợp, hỗ trợ nhiều host và báo cáo Excel.
 ---
 
 # Coding — triển khai mã nguồn
+
+## Coding từ ý tưởng — chế độ cơ bản
+
+Khi người dùng chọn chế độ cơ bản/từ ý tưởng đến coding, đọc [basic-workflow.md](../software-lifecycle/references/basic-workflow.md) và dùng `workflow_mode=basic`. Nhận ý tưởng + scope/tiêu chí ngắn và repo hiện tại, triển khai ngay khi đủ rõ; không đòi bốn tài liệu/baseline full, không tạo Architecture/Detail Design/ADR/sơ đồ hay Requirement/Spec riêng. AI tự chọn loại/mức test và có cần viết test mới hay không theo thay đổi, ghi lý do và evidence; không bắt đủ Unit/IT/E2E hoặc stage test riêng. Vẫn kiểm tra code, giữ convention/security/compatibility và kiểm tra repo bắt buộc. Báo file/lý do/kết quả/rủi ro cùng Excel. Các yêu cầu đủ baseline thiết kế và cổng Unit Test dưới đây chỉ áp dụng full; thiếu mode mặc định full, không tự hạ mode để vượt điểm chặn.
 
 ## Tương thích nhiều AI host
 

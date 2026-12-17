@@ -23,6 +23,27 @@ def validate_report(report):
             raise ValueError(f"{key} must be a non-empty string")
     if report.get("stage") not in STAGES:
         raise ValueError("Unknown stage")
+    mode = report.get("workflow_mode", "full")
+    if mode not in {"full", "basic"}:
+        raise ValueError("workflow_mode must be full or basic")
+    if mode == "basic":
+        if report["stage"] != "coding":
+            raise ValueError("Basic workflow has only the coding stage")
+        if not isinstance(report.get("basic_authorization"), dict):
+            raise ValueError("basic_authorization must be an object")
+        if not isinstance(report.get("basic_brief"), str):
+            raise ValueError("basic_brief must be a string")
+        strategy = report.get("test_strategy")
+        if not isinstance(strategy, dict) or strategy.get("decision") not in {"selected", "no_tests"}:
+            raise ValueError("Basic workflow needs an explicit test strategy")
+        if not isinstance(strategy.get("reason"), str) or not strategy["reason"].strip():
+            raise ValueError("Test strategy needs a reason")
+        ids = strategy.get("check_ids")
+        if (not isinstance(ids, list) or any(not isinstance(i, str) or not i.strip() for i in ids)
+                or len(ids) != len(set(ids))):
+            raise ValueError("Test strategy check_ids must be unique strings")
+        if (strategy["decision"] == "selected" and not ids) or (strategy["decision"] == "no_tests" and ids):
+            raise ValueError("check_ids must match test strategy decision")
     if type(report.get("version")) is not int or report["version"] < 1:
         raise ValueError("version must be a positive integer")
     if report.get("execution_mode") not in {"pipeline", "single_stage"}:
@@ -106,6 +127,17 @@ def evaluate(report):
         reasons.append("Baseline chưa được xác minh còn hiệu lực và nhất quán")
     if not report["output_ready"]:
         reasons.append("Đầu ra chưa hoàn chỉnh hoặc chưa được kiểm tra")
+    if report.get("workflow_mode", "full") == "basic":
+        basic_auth = report["basic_authorization"]
+        if not all(isinstance(basic_auth.get(k), str) and basic_auth[k].strip()
+                   for k in ("reference", "evidence")):
+            reasons.append("Basic mode needs actual user authorization")
+        if not report["basic_brief"].strip():
+            reasons.append("Basic scope and acceptance criteria are missing")
+        checks_by_id = {c["id"]: c for c in report["checks"]}
+        for check_id in report["test_strategy"]["check_ids"]:
+            if check_id not in checks_by_id or not checks_by_id[check_id]["required"]:
+                reasons.append(f"Selected check must exist and be required: {check_id}")
     if not report["checks"] or not any(c["required"] for c in report["checks"]):
         reasons.append("Chưa có danh sách kiểm tra bắt buộc thực sự của giai đoạn")
     for check in report["checks"]:
@@ -129,6 +161,9 @@ def evaluate(report):
     if report["execution_mode"] == "single_stage":
         result["action"] = "STOP_SINGLE_STAGE"
         reasons.append("Hoàn thành kiểm tra phạm vi một giai đoạn; không gọi bước khác")
+    elif report.get("workflow_mode", "full") == "basic":
+        result["action"] = "COMPLETE"
+        reasons.append("Basic coding scope only; no formal design/test/UAT/handover stages asserted")
     elif report["stage"] == "handover":
         result["action"] = "COMPLETE"
         reasons.append("Đủ điều kiện đề nghị hoàn tất sau khi đối chiếu xác nhận bàn giao thật")

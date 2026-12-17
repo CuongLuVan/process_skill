@@ -1,3 +1,17 @@
+CÁCH CHẠY BASIC THEO TỪNG AI
+
+Xem ngay đầu huong-dan-codex-claude.txt hoặc huong-dan-da-nen-tang.txt: mục “HƯỚNG DẪN CHẠY CHẾ ĐỘ CƠ BẢN THEO TỪNG AI”. Có lệnh terminal chuẩn bị/cài theo dự án và prompt chat có thể sao chép riêng cho Codex, Claude Code, OpenCode, Gemini CLI, Aider, Ollama và IDE AI khác. Chưa cài skill có cách gọi bằng đường dẫn ở mục 8; phải ghi rõ workflow_mode=basic.
+
+CHẾ ĐỘ CƠ BẢN: Ý TƯỞNG → CODING (2026-12-17)
+
+Bổ sung workflow_mode=basic trong bộ 11 skill, không thêm skill thứ 12. Luồng: ý tưởng → làm rõ vừa đủ → coding → kiểm tra/test do AI lựa chọn → báo kết quả. Không cần tạo tài liệu Architecture/Detail Design, Requirement/Specification riêng, sơ đồ/ADR hoặc các stage test/UAT/Handover riêng. AI vẫn đọc code/convention và suy nghĩ thiết kế phù hợp trước triển khai; không tạo approval giả cho bước ngoài scope.
+
+Test do AI tự quyết định: có cần viết test mới, chọn Unit/Integration/E2E/smoke/build/lint/manual check nào theo rủi ro và công cụ; không bắt đủ mọi loại. Ghi lý do chọn/không chọn và kết quả thực. Vẫn phải kiểm tra thay đổi phù hợp, giữ kiểm tra repo bắt buộc; thiếu công cụ/môi trường hoặc check đã chọn chưa đạt phải báo BLOCKED/NOT_RUN. Giữ Excel dù sạch/lỗi, scope/security/compatibility và stop_on_issue. Hoàn tất basic là hoàn tất scope coding, không phải nghiệm thu full hoặc deploy.
+
+Cách gọi: “Đọc software-lifecycle/SKILL.md. Chạy chế độ cơ bản từ ý tưởng sau: […]. Làm rõ vừa đủ rồi coding trong project này, không tạo tài liệu Architecture/Detail Design; test do AI tự quyết định, báo lý do và kết quả thực, xuất Excel. Có vấn đề cần tôi quyết định thì dừng.” Có thể gọi software-coding/SKILL.md với workflow_mode=basic để code trực tiếp.
+
+Không chỉ định mode vẫn dùng full như cũ. Không tự đổi full sang basic để vượt cổng; phải có yêu cầu người dùng và giữ lịch sử. Sửa/chạy lại một bước vẫn single_stage, không mở rộng phạm vi. Chi tiết: software-lifecycle/references/basic-workflow.md; mẫu JSON báo cáo: software-lifecycle/assets/basic-report-template.json. Cùng chế độ basic dùng cho Codex, Claude Code, OpenCode, Gemini CLI, Aider và Ollama qua host có công cụ/adapter hiện có.
+
 BỔ SUNG HỖ TRỢ NHIỀU AI HOST (2026-12-16)
 
 Toàn bộ 11 skill dùng cùng nguồn cho Codex, Claude Code, OpenCode, Gemini CLI; Aider dùng context chỉ đọc; Ollama làm model backend qua agent như OpenCode/Aider. GitHub Copilot, Cursor và AI khác dùng adapter tệp/prompt theo khả năng thực của host. Đây là phần mở rộng ưu tiên đối với những mô tả chỉ nói Codex/Claude Code trong hướng dẫn cũ, không thay phương pháp hoặc policy.

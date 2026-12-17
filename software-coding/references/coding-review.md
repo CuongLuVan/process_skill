@@ -1,5 +1,7 @@
 # Review và báo cáo vấn đề Coding
 
+Đối chiếu workflow_mode: [basic](../../software-lifecycle/references/basic-workflow.md) review theo ý tưởng/scope/tiêu chí đã được yêu cầu, code hiện tại, convention và chiến lược kiểm tra do AI chọn; không tạo issue chỉ vì thiếu bộ tài liệu/baseline full hoặc không có đủ ba loại test khi không cần. Issue thiếu kiểm chứng cần thiết/lỗi thật vẫn giữ nguyên và report trong Excel. Review-only vẫn không sửa/chuyển bước.
+
 ## Chế độ chỉ review
 
 Đọc code/diff/config liên quan trong repo hiện tại và baseline khách hàng thực có. Dùng [mẫu report](../assets/coding-issues-report-template.md). Chưa có code/baseline thì báo thiếu đầu vào, không tạo dự án minh họa hoặc coi chính skill/mẫu báo cáo là sản phẩm cần code review.

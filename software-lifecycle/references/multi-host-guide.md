@@ -1,5 +1,7 @@
 # Hướng dẫn bộ 11 skill đa nền tảng
 
+Ngoài full 10 stage, cùng 11 skill có [chế độ basic từ ý tưởng đến Coding](basic-workflow.md): không tạo Architecture/Detail Design hoặc tài liệu Requirement/Spec riêng; AI tự chọn test, vẫn báo evidence/Excel. Gọi lifecycle hoặc coding với workflow_mode=basic, không cần cài skill thứ 12. Cùng chế độ này dùng được trên mọi host/adapter bên dưới khi có công cụ cần thiết.
+
 ## Bộ skill dùng chung
 
 Dùng một nguồn cho Codex/Claude Code/OpenCode/Gemini CLI và adapter tệp/prompt cho Aider, Ollama qua agent, GitHub Copilot/Cursor hoặc AI nhận Markdown. Tên host cũ trong chỉ dẫn chuyên môn không giới hạn phương pháp cho riêng hãng đó. Mọi host phải thực hiện đúng phạm vi/quyền và bằng chứng thực.

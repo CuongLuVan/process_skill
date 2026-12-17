@@ -1,5 +1,7 @@
 # Triển khai Coding từ chuỗi baseline đã duyệt
 
+Nếu workflow_mode=basic được người dùng chọn, đọc [basic-workflow.md](../../software-lifecycle/references/basic-workflow.md) trước: ưu tiên hợp đồng ý tưởng → coding, không bắt tạo/duyệt Requirement/Spec/Architecture/Detail Design hoặc bộ report thiết kế. AI tự chọn kiểm chứng/test, report gọn cùng Excel và kết thúc tại Coding. Chuỗi bốn baseline và cổng kế tiếp bên dưới áp dụng full.
+
 Áp dụng [Software Engineering Coding Standards](../../software-lifecycle/references/engineering-coding-standards.md) từ khảo sát repo đến triển khai/review/báo cáo. Dùng ma trận SE-01…SE-10 trong mẫu report; bắt buộc kiểm chứng và chạy test phù hợp sau coding, Lint/Static Analysis theo toolchain, báo tệp/lý do/kết quả/rủi ro và giữ tương thích. [Policy chuyển bước/Excel](../../software-lifecycle/references/progression-and-excel.md) có ưu tiên đối với các câu chờ duyệt mặc định bên dưới: issue hoặc check chưa đạt thì dừng, không tự vượt cổng bằng report thiếu evidence.
 
 ## 1. Kiểm tra kế thừa trước khi sửa mã

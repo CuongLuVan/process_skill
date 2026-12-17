@@ -1,5 +1,7 @@
 # Coding — kế hoạch, tiến độ và báo cáo
 
+Với workflow_mode=basic, dùng [report gọn](../../software-lifecycle/references/basic-workflow.md): basic_brief/ủy quyền, file và lý do, AI test_strategy, kết quả/evidence, rủi ro và Excel. Bỏ bảng bốn baseline/ma trận tài liệu full không áp dụng; không tạo tài liệu Architecture/Detail Design thay thế. Mẫu đầy đủ bên dưới dành cho full.
+
 > Mẫu chưa điền. Không phải báo cáo dự án thực hoặc bằng chứng phê duyệt. Rút gọn theo phạm vi, không bịa công cụ/lệnh, số test, người duyệt hoặc kết quả.
 
 ## Metadata và baseline kế thừa
